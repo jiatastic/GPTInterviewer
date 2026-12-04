@@ -2,19 +2,16 @@
 
 Most AI resume builders fail for two reasons: they turn real work into obvious AI clichés (*"spearheaded cross-functional synergy..."*), and they wrap it in gaudy templates with skill progress bars that hiring managers ignore.
 
-**GPTInterviewer v2** keeps the core soul of the original project — an AI interviewer — and turns it into an opinionated, editorial-grade resume studio.
+**GPTInterviewer v2** keeps the soul of the original project — an AI interviewer — and pairs it with genuine Silicon Valley typographic taste.
 
-## Why it's actually better
+## What makes it better
 
-- **Interview-First Extraction**: Instead of staring at empty text boxes, tell the AI Interviewer what you built in plain English or Chinese. It asks sharp follow-up questions to pull out baseline vs. after metrics, scale, and technical tradeoffs — and never fabricates numbers.
-- **One-Click Diff Patches**: Every suggestion from the Interviewer or JD Tailor arrives as an exact `Before → After` patch card you can accept straight onto your live sheet.
-- **Three High-Taste, ATS-Safe Templates**:
-  - **Minimal** — Silicon Valley / Read.cv aesthetic, crisp typographic hierarchy, hairline rules.
-  - **Swiss** — High-density single-page engineering & quant grid with monospace tabular dates.
-  - **Editorial** — Serif display (`Newsreader`) paired with a calm left-rail monograph layout.
-- **Instant Offline Taste Lint**: Real-time deterministic linter that flags AI clichés, weak passive openers (*"Responsible for..."*), missing metrics, 3+ line bloat, and 1-page overflow without needing an API key.
-- **Truthful JD Tailoring & 6-Second Recruiter Scan**: Paste any job description to reframe your real work honestly and see what to cut.
-- **Vector PDF Export (`⌘P`)**: Pure CSS `@media print` output with real selectable text, clickable links, and dynamic US Letter / A4 `@page` sizing.
+- **Craft Signature Template (Zero-Bloat Builder Taste)**: Huge calm name, inline education under name, monochrome icon contact stack in crisp tech blue, single-line `Role, Company, Location · Date`, and a per-role monospace tech stack line (`TypeScript(React)/PostgreSQL/AWS`). Plus **Minimal**, **Swiss**, and **Editorial** presets.
+- **Interview-First Extraction**: Describe what you built in plain English or Chinese. The AI Interviewer asks sharp follow-up questions for real metrics and emits one-click `Before → After` patch cards — without ever fabricating numbers.
+- **ATS X-Ray Mode**: Toggle between visual typography and the exact linear plain-text parse stream seen by Greenhouse, Lever, and Workday, with an automatic ATS compatibility score.
+- **Master Vault → JD Variants**: Keep one source-of-truth Master Resume, paste any Job Description, and fork named tailored variants (`Elena Lin · Linear Staff FE`) with automatic PDF filenames while keeping Master untouched.
+- **Drag-and-Drop PDF Import**: Drop your existing PDF resume (or paste LinkedIn/plain text/JSON) to extract and reformat into a high-taste sheet in seconds.
+- **Read.cv-Style Standalone Web Resume (`.html`)**: Export a single zero-dependency responsive HTML webpage (with dark/light mode and print styles) ready for GitHub Pages, Netlify, or Vercel — alongside vector PDF (`⌘P`), Markdown, and JSON.
 
 ## Quick Start
 
@@ -23,17 +20,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
-
-### AI Configuration (Server Env or Browser BYOK)
-
-You can either paste your API key directly in the app (**Add AI Key** in the top bar — stored only in browser `localStorage`), or configure `.env.local`:
-
-```bash
-cp .env.example .env.local
-```
-
-Supports OpenAI, OpenRouter, DeepSeek, or any OpenAI-compatible base URL.
+Open `http://localhost:3000`. Click **Add AI Key** in the top bar (stored only in browser `localStorage`) or configure `.env.local` from `.env.example`.
 
 ## Legacy v1 (Streamlit Mock Interviewer)
 

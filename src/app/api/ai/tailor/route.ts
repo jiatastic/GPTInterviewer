@@ -30,6 +30,8 @@ const patchSchema = z.discriminatedUnion("type", [
 const responseSchema = z.object({
   matchScore: z.number().min(0).max(100),
   verdict: z.string(),
+  suggestedCompany: z.string().optional(),
+  suggestedRole: z.string().optional(),
   missingKeywords: z.array(z.string()).default([]),
   cutSuggestions: z.array(z.string()).default([]),
   patches: z.array(patchSchema).default([]),
@@ -61,6 +63,8 @@ Return ONLY valid JSON:
 {
   "matchScore": 0-100,
   "verdict": "2-sentence blunt hiring-manager assessment of fit and biggest gap.",
+  "suggestedCompany": "Short company name parsed from the JD (e.g. 'Linear')",
+  "suggestedRole": "Short role title parsed from the JD (e.g. 'Staff Frontend')",
   "missingKeywords": ["Up to 8 concrete domain/tool keywords present in the JD but absent or buried in the resume"],
   "cutSuggestions": ["Up to 3 things on the current resume that are noise for this specific role"],
   "patches": [

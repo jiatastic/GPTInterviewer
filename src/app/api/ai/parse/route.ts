@@ -24,10 +24,13 @@ const parsedResumeSchema = z.object({
     .array(
       z.object({
         company: z.string().default(""),
+        companyNote: z.string().optional(),
         role: z.string().default(""),
         location: z.string().default(""),
         startDate: z.string().default(""),
         endDate: z.string().default(""),
+        url: z.string().optional(),
+        stack: z.string().optional(),
         bullets: z.array(z.string()).default([]),
       })
     )
@@ -39,6 +42,7 @@ const parsedResumeSchema = z.object({
         subtitle: z.string().default(""),
         date: z.string().default(""),
         url: z.string().default(""),
+        stack: z.string().optional(),
         bullets: z.array(z.string()).default([]),
       })
     )
@@ -47,6 +51,7 @@ const parsedResumeSchema = z.object({
     .array(
       z.object({
         school: z.string().default(""),
+        url: z.string().optional(),
         degree: z.string().default(""),
         location: z.string().default(""),
         startDate: z.string().default(""),
@@ -82,14 +87,14 @@ export async function POST(req: NextRequest) {
     const systemPrompt = `${RESUME_TASTE_CONSTITUTION}
 
 Extract the raw resume, LinkedIn profile, or career notes into our clean structured ResumeData JSON.
-Preserve all real facts, dates, and metrics faithfully. Strip formatting artifacts and lightly tighten bloated phrasing without inventing anything.
+Preserve all real facts, dates, and metrics faithfully. Infer a clean slash-separated "stack" per role (e.g. "TypeScript(React)/NodeJS/PostgreSQL/AWS") whenever technologies are mentioned. Strip formatting artifacts without inventing anything.
 
 Return ONLY valid JSON matching:
 {
   "basics": { "fullName": "", "headline": "", "email": "", "phone": "", "location": "", "website": "", "linkedin": "", "github": "", "summary": "" },
-  "experience": [{ "company": "", "role": "", "location": "", "startDate": "", "endDate": "", "bullets": [""] }],
-  "projects": [{ "name": "", "subtitle": "", "date": "", "url": "", "bullets": [""] }],
-  "education": [{ "school": "", "degree": "", "location": "", "startDate": "", "endDate": "", "details": "" }],
+  "experience": [{ "company": "", "companyNote": "", "role": "", "location": "", "startDate": "", "endDate": "", "url": "", "stack": "", "bullets": [""] }],
+  "projects": [{ "name": "", "subtitle": "", "date": "", "url": "", "stack": "", "bullets": [""] }],
+  "education": [{ "school": "", "url": "", "degree": "", "location": "", "startDate": "", "endDate": "", "details": "" }],
   "skills": [{ "category": "Languages", "items": ["..."] }]
 }`;
 

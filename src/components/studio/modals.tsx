@@ -1,9 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { KeyRound, Loader2, Sparkles, X } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  Download,
+  FileUp,
+  Globe,
+  KeyRound,
+  Loader2,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
 import { AiSettings, ResumeData } from "@/types/resume";
 import { AiRequestError, postAi } from "@/lib/ai-client";
+import { downloadTextFile } from "@/lib/export";
+import { cn } from "@/lib/utils";
 
 interface SettingsModalProps {
   open: boolean;
@@ -71,8 +82,11 @@ export function SettingsModal({
         </div>
 
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6c6a63]">
-          Your API key stays in your browser&apos;s <code className="font-mono text-[11px]">localStorage</code> and is sent only with your requests.
-          {hasServerKey && " A server-side key is already available, so you can leave this blank to use the default."}
+          Your API key stays in your browser&apos;s{" "}
+          <code className="font-mono text-[11px]">localStorage</code> and is
+          sent only with your requests.
+          {hasServerKey &&
+            " A server-side key is already available, so you can leave this blank to use the default."}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -103,7 +117,11 @@ export function SettingsModal({
               type="password"
               value={draft.apiKey}
               onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
-              placeholder={hasServerKey ? "Using server default (optional override)" : "sk-... or sk-or-..."}
+              placeholder={
+                hasServerKey
+                  ? "Using server default (optional override)"
+                  : "sk-... or sk-or-..."
+              }
               className="w-full rounded-lg border border-[#dcdad2] bg-white px-3 py-2 font-mono text-[12px] text-[#141413] focus:border-[#141413] focus:outline-none"
             />
           </label>
@@ -174,13 +192,72 @@ export function ImportModal({
 }: ImportModalProps) {
   const [rawText, setRawText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
 
-  async function handleParse() {
+  async function handlePdfFile(file: File) {
+    if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
+      setError("Please upload a .pdf file.");
+      return;
+    }
+
+    setError(null);
+    setStatusNote(`Extracting text from ${file.name}...`);
+    setLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const headers: Record<string, string> = {};
+      if (aiSettings.apiKey.trim()) headers["x-ai-api-key"] = aiSettings.apiKey.trim();
+      if (aiSettings.baseUrl.trim()) headers["x-ai-base-url"] = aiSettings.baseUrl.trim();
+      if (aiSettings.model.trim()) headers["x-ai-model"] = aiSettings.model.trim();
+
+      const res = await fetch("/api/ai/parse-pdf", {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `PDF import failed (${res.status})`);
+      }
+
+      if (data.resume) {
+        onImported(data.resume);
+        setRawText("");
+        setStatusNote(null);
+        onClose();
+        return;
+      }
+
+      if (data.rawText) {
+        setRawText(data.rawText);
+        setStatusNote(
+          "Extracted raw text from PDF. Connect an AI key to structure it into fields automatically."
+        );
+        if (data.needsAiKey) {
+          onRequireApiKey();
+        }
+      }
+    } catch (err) {
+      setStatusNote(null);
+      setError(err instanceof Error ? err.message : "Failed to parse PDF.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleParseText() {
     if (rawText.trim().length < 20 || loading) return;
     setError(null);
+    setStatusNote(null);
     setLoading(true);
 
     try {
@@ -202,7 +279,9 @@ export function ImportModal({
       onClose();
     } catch (err) {
       if (err instanceof AiRequestError && err.code === "MISSING_API_KEY") {
-        setError("Add an API key to parse freeform resume text (JSON imports work without a key).");
+        setError(
+          "Add an API key to parse freeform resume text (JSON imports work without a key)."
+        );
         onRequireApiKey();
       } else {
         setError(err instanceof Error ? err.message : "Failed to parse resume.");
@@ -227,7 +306,7 @@ export function ImportModal({
               Import existing resume
             </h2>
             <p className="mt-1 text-[12.5px] text-[#6c6a63]">
-              Paste plain text from a PDF, LinkedIn profile, or a previously exported JSON file.
+              Drop your current PDF resume, or paste plain text / LinkedIn / exported JSON.
             </p>
           </div>
           <button
@@ -239,13 +318,72 @@ export function ImportModal({
           </button>
         </div>
 
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,application/pdf"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handlePdfFile(file);
+            e.target.value = "";
+          }}
+        />
+
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) handlePdfFile(file);
+          }}
+          onClick={() => fileInputRef.current?.click()}
+          className={cn(
+            "mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-5 text-center transition-colors",
+            dragging
+              ? "border-[#141413] bg-[#efede7]"
+              : "border-[#cfccc2] bg-white hover:border-[#8c8a82]"
+          )}
+        >
+          {loading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-[#141413]" />
+          ) : (
+            <Upload className="h-5 w-5 text-[#5c5a54]" />
+          )}
+          <span className="mt-2 text-[12.5px] font-medium text-[#141413]">
+            Drop a PDF resume here, or click to browse
+          </span>
+          <span className="mt-0.5 font-mono text-[10.5px] text-[#8c8a82]">
+            Preserves real dates, URLs & metrics · Max 8 MB
+          </span>
+        </div>
+
+        <div className="my-3 flex items-center gap-2">
+          <span className="h-px flex-1 bg-[#e6e4dd]" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8c8a82]">
+            or paste text / JSON
+          </span>
+          <span className="h-px flex-1 bg-[#e6e4dd]" />
+        </div>
+
         <textarea
-          rows={10}
+          rows={7}
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
-          placeholder="Paste your entire resume text, LinkedIn About + Experience, or exported JSON..."
-          className="mt-3 w-full rounded-xl border border-[#dcdad2] bg-white p-3 text-[12.5px] leading-relaxed text-[#141413] placeholder:text-[#9a9890] focus:border-[#141413] focus:outline-none"
+          placeholder="Paste plain resume text, LinkedIn profile dump, or backup JSON..."
+          className="w-full rounded-xl border border-[#dcdad2] bg-white p-3 text-[12.5px] leading-relaxed text-[#141413] placeholder:text-[#9a9890] focus:border-[#141413] focus:outline-none"
         />
+
+        {statusNote && (
+          <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-900">
+            {statusNote}
+          </p>
+        )}
 
         {error && (
           <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] text-rose-800">
@@ -264,7 +402,7 @@ export function ImportModal({
           <button
             type="button"
             disabled={rawText.trim().length < 20 || loading}
-            onClick={handleParse}
+            onClick={handleParseText}
             className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#141413] px-4 py-1.5 text-[12.5px] font-medium text-[#faf9f6] hover:bg-[#2a2a28] disabled:opacity-40"
           >
             {loading ? (
@@ -280,6 +418,70 @@ export function ImportModal({
             )}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+interface WebPreviewModalProps {
+  open: boolean;
+  onClose: () => void;
+  html: string;
+  filename: string;
+}
+
+export function WebPreviewModal({
+  open,
+  onClose,
+  html,
+  filename,
+}: WebPreviewModalProps) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-[86vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#e4e2da] bg-[#faf9f6] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#e4e2da] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4 text-[#141413]" />
+            <div>
+              <div className="text-[13px] font-medium text-[#141413]">
+                Standalone Web Resume (Read.cv Style)
+              </div>
+              <div className="font-mono text-[10.5px] text-[#7a7870]">
+                Single zero-dependency HTML file · Dark/Light mode · Drop onto GitHub Pages / Netlify / Vercel
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => downloadTextFile(filename, html, "text/html")}
+              className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#141413] px-3 py-1.5 text-[12px] font-medium text-[#faf9f6] hover:bg-[#2a2a28]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download {filename}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="cursor-pointer rounded-md p-1.5 text-[#6c6a63] hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+        <iframe
+          title="Standalone Web Resume Preview"
+          srcDoc={html}
+          className="h-full w-full flex-1 bg-white"
+        />
       </div>
     </div>
   );
@@ -301,3 +503,5 @@ function tryParseResumeJson(raw: string): ResumeData | null {
     return null;
   }
 }
+
+export { FileUp };

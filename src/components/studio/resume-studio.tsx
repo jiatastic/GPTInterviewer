@@ -2,18 +2,25 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Check,
   ChevronDown,
   Crosshair,
   Download,
   FileCode2,
   FileJson,
   FileText,
+  GitBranch,
+  Globe,
   KeyRound,
+  Layers,
   MessageSquareText,
   PencilLine,
+  Plus,
   Printer,
   Redo2,
+  ScanText,
   ShieldCheck,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import {
@@ -22,9 +29,11 @@ import {
   DensityId,
   InterviewMessage,
   PaperSize,
+  PreviewMode,
   ResumeData,
   ResumeDesign,
   ResumePatch,
+  ResumeVariant,
   TemplateId,
 } from "@/types/resume";
 import {
@@ -37,8 +46,9 @@ import {
   downloadTextFile,
   resumeToMarkdown,
 } from "@/lib/export";
+import { buildStandaloneWebResumeHtml } from "@/lib/web-resume-html";
 import { runTasteLint } from "@/lib/taste-lint";
-import { cn } from "@/lib/utils";
+import { cn, createId } from "@/lib/utils";
 import {
   ACCENT_PALETTES,
   PAPER_DIMENSIONS,
@@ -48,11 +58,13 @@ import { InterviewPanel } from "./interview-panel";
 import { EditorPanel } from "./editor-panel";
 import { TailorPanel } from "./tailor-panel";
 import { AuditPanel } from "./audit-panel";
-import { ImportModal, SettingsModal } from "./modals";
+import { ImportModal, SettingsModal, WebPreviewModal } from "./modals";
 
 type StudioTab = "interview" | "edit" | "tailor" | "taste";
 
-const STORAGE_RESUME_KEY = "gptinterviewer:v2:resume";
+const STORAGE_MASTER_KEY = "gptinterviewer:v2:resume";
+const STORAGE_VARIANTS_KEY = "gptinterviewer:v2:variants";
+const STORAGE_ACTIVE_ID_KEY = "gptinterviewer:v2:activeId";
 const STORAGE_DESIGN_KEY = "gptinterviewer:v2:design";
 const STORAGE_AI_KEY = "gptinterviewer:v2:ai";
 
@@ -63,8 +75,13 @@ const DEFAULT_AI_SETTINGS: AiSettings = {
 };
 
 export function ResumeStudio() {
-  const [resume, setResume] = useState<ResumeData>(STARTER_PRESETS[0].data);
+  const [masterResume, setMasterResume] = useState<ResumeData>(
+    STARTER_PRESETS[0].data
+  );
+  const [variants, setVariants] = useState<ResumeVariant[]>([]);
+  const [activeId, setActiveId] = useState<string>("master");
   const [design, setDesign] = useState<ResumeDesign>(DEFAULT_DESIGN);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("visual");
   const [aiSettings, setAiSettings] = useState<AiSettings>(DEFAULT_AI_SETTINGS);
   const [hydrated, setHydrated] = useState(false);
 
@@ -78,6 +95,8 @@ export function ResumeStudio() {
   const [hasServerKey, setHasServerKey] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [webPreviewOpen, setWebPreviewOpen] = useState(false);
+  const [vaultMenuOpen, setVaultMenuOpen] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
@@ -86,15 +105,31 @@ export function ResumeStudio() {
   const [measuredHeight, setMeasuredHeight] = useState<{
     height: number;
     pageHeight: number;
-  }>({ height: 960, pageHeight: 1056 });
+  }>({ height: 920, pageHeight: 1056 });
 
   const stageRef = useRef<HTMLDivElement>(null);
 
+  const activeVariant = useMemo(
+    () => variants.find((v) => v.id === activeId) || null,
+    [variants, activeId]
+  );
+
+  const activeResume = activeVariant ? activeVariant.data : masterResume;
+  const isOnMaster = !activeVariant;
+
   useEffect(() => {
     try {
-      const savedResume = localStorage.getItem(STORAGE_RESUME_KEY);
-      if (savedResume) {
-        setResume(JSON.parse(savedResume));
+      const savedMaster = localStorage.getItem(STORAGE_MASTER_KEY);
+      if (savedMaster) {
+        setMasterResume(JSON.parse(savedMaster));
+      }
+      const savedVariants = localStorage.getItem(STORAGE_VARIANTS_KEY);
+      if (savedVariants) {
+        setVariants(JSON.parse(savedVariants));
+      }
+      const savedActive = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+      if (savedActive) {
+        setActiveId(savedActive);
       }
       const savedDesign = localStorage.getItem(STORAGE_DESIGN_KEY);
       if (savedDesign) {
@@ -119,8 +154,18 @@ export function ResumeStudio() {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify(resume));
-  }, [resume, hydrated]);
+    localStorage.setItem(STORAGE_MASTER_KEY, JSON.stringify(masterResume));
+  }, [masterResume, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(STORAGE_VARIANTS_KEY, JSON.stringify(variants));
+  }, [variants, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(STORAGE_ACTIVE_ID_KEY, activeId);
+  }, [activeId, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -147,37 +192,84 @@ export function ResumeStudio() {
     return () => observer.disconnect();
   }, [design.paperSize]);
 
-  const commitResume = useCallback((next: ResumeData) => {
-    setResume((prev) => {
-      setPast((stack) => [...stack.slice(-29), prev]);
-      setFuture([]);
-      return next;
-    });
-  }, []);
+  const setActiveResumeData = useCallback(
+    (updater: (prev: ResumeData) => ResumeData) => {
+      if (activeId === "master") {
+        setMasterResume(updater);
+      } else {
+        setVariants((list) =>
+          list.map((v) =>
+            v.id === activeId ? { ...v, data: updater(v.data) } : v
+          )
+        );
+      }
+    },
+    [activeId]
+  );
+
+  const commitResume = useCallback(
+    (next: ResumeData) => {
+      setActiveResumeData((prev) => {
+        setPast((stack) => [...stack.slice(-29), prev]);
+        setFuture([]);
+        return next;
+      });
+    },
+    [setActiveResumeData]
+  );
 
   const handleUndo = useCallback(() => {
     setPast((stack) => {
       if (stack.length === 0) return stack;
       const previous = stack[stack.length - 1];
-      setResume((current) => {
+      setActiveResumeData((current) => {
         setFuture((f) => [current, ...f.slice(0, 29)]);
         return previous;
       });
       return stack.slice(0, -1);
     });
-  }, []);
+  }, [setActiveResumeData]);
 
   const handleRedo = useCallback(() => {
     setFuture((stack) => {
       if (stack.length === 0) return stack;
       const next = stack[0];
-      setResume((current) => {
+      setActiveResumeData((current) => {
         setPast((p) => [...p.slice(-29), current]);
         return next;
       });
       return stack.slice(1);
     });
-  }, []);
+  }, [setActiveResumeData]);
+
+  const slug = useMemo(() => {
+    const namePart = (activeResume.basics.fullName || "resume")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    if (!activeVariant) return namePart || "resume";
+    const variantPart = activeVariant.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    return `${namePart}-${variantPart}`.replace(/-+/g, "-");
+  }, [activeResume.basics.fullName, activeVariant]);
+
+  const triggerPrintPdf = useCallback(() => {
+    const prevMode = previewMode;
+    const prevTitle = document.title;
+    document.title = slug;
+    if (prevMode !== "visual") {
+      setPreviewMode("visual");
+      setTimeout(() => {
+        window.print();
+        document.title = prevTitle;
+      }, 120);
+    } else {
+      window.print();
+      document.title = prevTitle;
+    }
+  }, [previewMode, slug]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -187,7 +279,7 @@ export function ResumeStudio() {
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "p") {
         e.preventDefault();
-        window.print();
+        triggerPrintPdf();
         return;
       }
 
@@ -202,17 +294,17 @@ export function ResumeStudio() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleUndo, handleRedo]);
+  }, [handleUndo, handleRedo, triggerPrintPdf]);
 
   const handleApplyPatch = useCallback(
     (patch: ResumePatch) => {
-      setResume((prev) => {
+      setActiveResumeData((prev) => {
         setPast((stack) => [...stack.slice(-29), prev]);
         setFuture([]);
         return applyResumePatch(prev, patch);
       });
     },
-    []
+    [setActiveResumeData]
   );
 
   const handleMeasureHeight = useCallback(
@@ -222,9 +314,40 @@ export function ResumeStudio() {
     []
   );
 
+  function switchActiveVersion(nextId: string) {
+    setActiveId(nextId);
+    setPast([]);
+    setFuture([]);
+    setVaultMenuOpen(false);
+  }
+
+  function createManualVariant() {
+    const label = `Variant ${variants.length + 1}`;
+    const next: ResumeVariant = {
+      id: createId("var"),
+      name: label,
+      createdAt: new Date().toISOString(),
+      data: JSON.parse(JSON.stringify(masterResume)),
+    };
+    setVariants((prev) => [next, ...prev]);
+    switchActiveVersion(next.id);
+  }
+
+  function deleteVariant(id: string) {
+    setVariants((prev) => prev.filter((v) => v.id !== id));
+    if (activeId === id) {
+      switchActiveVersion("master");
+    }
+  }
+
   const tasteReport = useMemo(
-    () => runTasteLint(resume, design.showSummary),
-    [resume, design.showSummary]
+    () => runTasteLint(activeResume, design.showSummary),
+    [activeResume, design.showSummary]
+  );
+
+  const standaloneHtml = useMemo(
+    () => buildStandaloneWebResumeHtml(activeResume, design),
+    [activeResume, design]
   );
 
   const highOrMediumIssues = tasteReport.issues.filter(
@@ -238,23 +361,15 @@ export function ResumeStudio() {
   const effectiveZoom = zoomMode === "fit" ? fitZoom : zoomMode;
   const aiReady = Boolean(aiSettings.apiKey.trim()) || hasServerKey;
 
-  const slug = (resume.basics.fullName || "resume")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#f3f2ee] text-[#141413]">
       <style>{`@media print { @page { size: ${PAPER_DIMENSIONS[design.paperSize].cssSize}; margin: 0; } }`}</style>
 
       <header className="no-print flex h-12 shrink-0 items-center justify-between border-b border-[#e4e2da] bg-[#faf9f6] px-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <div className="flex items-baseline gap-2">
             <span className="font-serif text-[17px] tracking-[-0.02em] text-[#141413]">
               GPTInterviewer
-            </span>
-            <span className="rounded border border-[#e4e2da] bg-white px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-[#6c6a63]">
-              Resume Studio
             </span>
           </div>
 
@@ -262,16 +377,147 @@ export function ResumeStudio() {
             <button
               type="button"
               onClick={() => {
+                setVaultMenuOpen((o) => !o);
+                setPresetMenuOpen(false);
+                setExportMenuOpen(false);
+              }}
+              className={cn(
+                "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px] font-medium",
+                isOnMaster
+                  ? "border-[#e4e2da] bg-white text-[#141413] hover:border-[#c8c5ba]"
+                  : "border-[#0b74de]/35 bg-[#0b74de]/8 text-[#0b5eb3]"
+              )}
+            >
+              {isOnMaster ? (
+                <Layers className="h-3.5 w-3.5 text-[#6c6a63]" />
+              ) : (
+                <GitBranch className="h-3.5 w-3.5 text-[#0b74de]" />
+              )}
+              <span className="max-w-[160px] truncate">
+                {activeVariant ? activeVariant.name : "Master Resume"}
+              </span>
+              {variants.length > 0 && (
+                <span className="rounded bg-black/6 px-1 font-mono text-[10px]">
+                  {variants.length + 1}
+                </span>
+              )}
+              <ChevronDown className="h-3 w-3 opacity-60" />
+            </button>
+
+            {vaultMenuOpen && (
+              <div className="absolute top-full left-0 z-30 mt-1.5 w-72 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
+                <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
+                  Master Vault & JD Variants
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchActiveVersion("master")}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left hover:bg-[#f5f4f0]",
+                    isOnMaster && "bg-[#f5f4f0]"
+                  )}
+                >
+                  <div>
+                    <div className="text-[12.5px] font-medium text-[#141413]">
+                      Master Resume
+                    </div>
+                    <div className="text-[11px] text-[#7a7870]">
+                      Source of truth · all roles & proof
+                    </div>
+                  </div>
+                  {isOnMaster && <Check className="h-3.5 w-3.5 text-[#141413]" />}
+                </button>
+
+                {variants.length > 0 && (
+                  <>
+                    <div className="my-1 h-px bg-[#efede7]" />
+                    <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
+                      Tailored Variants ({variants.length})
+                    </div>
+                    <div className="max-h-56 space-y-0.5 overflow-y-auto">
+                      {variants.map((v) => {
+                        const selected = activeId === v.id;
+                        return (
+                          <div
+                            key={v.id}
+                            className={cn(
+                              "group flex items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-[#f5f4f0]",
+                              selected && "bg-[#f5f4f0]"
+                            )}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => switchActiveVersion(v.id)}
+                              className="min-w-0 flex-1 cursor-pointer text-left"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate text-[12px] font-medium text-[#141413]">
+                                  {v.name}
+                                </span>
+                                {v.matchScore !== undefined && (
+                                  <span className="rounded bg-emerald-50 px-1 font-mono text-[9.5px] text-emerald-800">
+                                    {v.matchScore}%
+                                  </span>
+                                )}
+                              </div>
+                              <div className="font-mono text-[10px] text-[#8c8a82]">
+                                {new Date(v.createdAt).toLocaleDateString()}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteVariant(v.id)}
+                              title="Delete variant"
+                              className="cursor-pointer rounded p-1 text-[#9a9890] opacity-0 group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-700"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                <div className="my-1 h-px bg-[#efede7]" />
+                <button
+                  type="button"
+                  onClick={createManualVariant}
+                  className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#141413] hover:bg-[#f5f4f0]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Fork blank variant from Master
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
                 setPresetMenuOpen((o) => !o);
+                setVaultMenuOpen(false);
                 setExportMenuOpen(false);
               }}
               className="pressable inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#e4e2da] bg-white px-2.5 py-1 text-[12px] text-[#3a3935] hover:border-[#c8c5ba]"
             >
-              Samples & Import
+              Import / Starters
               <ChevronDown className="h-3 w-3 text-[#7a7870]" />
             </button>
             {presetMenuOpen && (
-              <div className="absolute top-full left-0 z-30 mt-1.5 w-60 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
+              <div className="absolute top-full left-0 z-30 mt-1.5 w-64 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPresetMenuOpen(false);
+                    setImportOpen(true);
+                  }}
+                  className="block w-full cursor-pointer rounded-lg bg-[#f5f4f0] px-2.5 py-2 text-left text-[12px] font-medium text-[#141413] hover:bg-[#eceae2]"
+                >
+                  Drop PDF resume / Paste LinkedIn...
+                </button>
+                <div className="my-1.5 h-px bg-[#efede7]" />
                 <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
                   Curated Starters
                 </div>
@@ -281,7 +527,12 @@ export function ResumeStudio() {
                     type="button"
                     onClick={() => {
                       commitResume(preset.data);
-                      setDesign((d) => ({ ...d, template: preset.defaultTemplate }));
+                      setDesign((d) => ({
+                        ...d,
+                        template: preset.defaultTemplate,
+                        accent: preset.defaultAccent,
+                        showSummary: preset.defaultShowSummary,
+                      }));
                       setPresetMenuOpen(false);
                     }}
                     className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left hover:bg-[#f5f4f0]"
@@ -296,16 +547,6 @@ export function ResumeStudio() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPresetMenuOpen(false);
-                    setImportOpen(true);
-                  }}
-                  className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#141413] hover:bg-[#f5f4f0]"
-                >
-                  Import raw resume / LinkedIn text...
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
                     commitResume(createEmptyResume());
                     setPresetMenuOpen(false);
                   }}
@@ -317,7 +558,7 @@ export function ResumeStudio() {
             )}
           </div>
 
-          <div className="flex items-center gap-0.5 border-l border-[#e6e4dd] pl-2">
+          <div className="hidden items-center gap-0.5 border-l border-[#e6e4dd] pl-2 sm:flex">
             <button
               type="button"
               disabled={past.length === 0}
@@ -342,7 +583,7 @@ export function ResumeStudio() {
         <div className="flex items-center gap-2">
           <div
             className={cn(
-              "hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] tabular-nums md:inline-flex",
+              "hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] tabular-nums xl:inline-flex",
               overflowPx > 6
                 ? "border-amber-200 bg-amber-50 text-amber-900"
                 : "border-emerald-200/80 bg-emerald-50/70 text-emerald-900"
@@ -391,6 +632,7 @@ export function ResumeStudio() {
               type="button"
               onClick={() => {
                 setExportMenuOpen((o) => !o);
+                setVaultMenuOpen(false);
                 setPresetMenuOpen(false);
               }}
               className="pressable inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#e4e2da] bg-white px-2.5 py-1 text-[12px] text-[#272624] hover:border-[#c8c5ba]"
@@ -399,24 +641,36 @@ export function ResumeStudio() {
               <ChevronDown className="h-3 w-3 text-[#7a7870]" />
             </button>
             {exportMenuOpen && (
-              <div className="absolute top-full right-0 z-30 mt-1.5 w-48 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
+              <div className="absolute top-full right-0 z-30 mt-1.5 w-56 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
                 <button
                   type="button"
                   onClick={() => {
                     setExportMenuOpen(false);
-                    window.print();
+                    triggerPrintPdf();
                   }}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#141413] hover:bg-[#f5f4f0]"
                 >
                   <FileText className="h-3.5 w-3.5 text-[#6c6a63]" />
-                  Export PDF (Print)
+                  Export Vector PDF ({slug}.pdf)
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    setWebPreviewOpen(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#0b5eb3] hover:bg-[#f5f4f0]"
+                >
+                  <Globe className="h-3.5 w-3.5 text-[#0b74de]" />
+                  Web Resume Page (.html)
+                </button>
+                <div className="my-1 h-px bg-[#efede7]" />
                 <button
                   type="button"
                   onClick={() => {
                     downloadTextFile(
                       `${slug}.md`,
-                      resumeToMarkdown(resume, design.showSummary),
+                      resumeToMarkdown(activeResume, design.showSummary),
                       "text/markdown"
                     );
                     setExportMenuOpen(false);
@@ -431,7 +685,7 @@ export function ResumeStudio() {
                   onClick={() => {
                     downloadTextFile(
                       `${slug}.json`,
-                      JSON.stringify(resume, null, 2),
+                      JSON.stringify(activeResume, null, 2),
                       "application/json"
                     );
                     setExportMenuOpen(false);
@@ -447,7 +701,7 @@ export function ResumeStudio() {
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={triggerPrintPdf}
             className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#141413] px-3 py-1.5 text-[12px] font-medium text-[#faf9f6] hover:bg-[#2a2a28]"
           >
             <Printer className="h-3.5 w-3.5" />
@@ -489,7 +743,7 @@ export function ResumeStudio() {
           <div className="min-h-0 flex-1">
             {activeTab === "interview" && (
               <InterviewPanel
-                resume={resume}
+                resume={activeResume}
                 aiSettings={aiSettings}
                 messages={messages}
                 setMessages={setMessages}
@@ -501,7 +755,7 @@ export function ResumeStudio() {
             )}
             {activeTab === "edit" && (
               <EditorPanel
-                resume={resume}
+                resume={activeResume}
                 onChange={commitResume}
                 aiSettings={aiSettings}
                 onRequireApiKey={() => setSettingsOpen(true)}
@@ -510,15 +764,31 @@ export function ResumeStudio() {
             )}
             {activeTab === "tailor" && (
               <TailorPanel
-                resume={resume}
+                masterResume={masterResume}
+                activeResume={activeResume}
+                isOnMaster={isOnMaster}
                 aiSettings={aiSettings}
                 onApplyPatch={handleApplyPatch}
+                onSaveAsVariant={(input) => {
+                  const created: ResumeVariant = {
+                    id: createId("var"),
+                    name: input.name,
+                    company: input.company,
+                    role: input.role,
+                    matchScore: input.matchScore,
+                    jobDescription: input.jobDescription,
+                    createdAt: new Date().toISOString(),
+                    data: input.data,
+                  };
+                  setVariants((prev) => [created, ...prev]);
+                  switchActiveVersion(created.id);
+                }}
                 onRequireApiKey={() => setSettingsOpen(true)}
               />
             )}
             {activeTab === "taste" && (
               <AuditPanel
-                resume={resume}
+                resume={activeResume}
                 report={tasteReport}
                 aiSettings={aiSettings}
                 onSendToInterviewer={(prompt) => {
@@ -545,6 +815,7 @@ export function ResumeStudio() {
               <div className="inline-flex rounded-lg border border-[#dedcd3] bg-[#faf9f6] p-0.5">
                 {(
                   [
+                    { id: "craft", label: "Craft" },
                     { id: "minimal", label: "Minimal" },
                     { id: "swiss", label: "Swiss" },
                     { id: "editorial", label: "Editorial" },
@@ -553,10 +824,13 @@ export function ResumeStudio() {
                   <button
                     key={tpl.id}
                     type="button"
-                    onClick={() => setDesign((d) => ({ ...d, template: tpl.id }))}
+                    onClick={() => {
+                      setPreviewMode("visual");
+                      setDesign((d) => ({ ...d, template: tpl.id }));
+                    }}
                     className={cn(
                       "pressable cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium",
-                      design.template === tpl.id
+                      previewMode === "visual" && design.template === tpl.id
                         ? "bg-[#141413] text-[#faf9f6]"
                         : "text-[#5c5a54] hover:text-[#141413]"
                     )}
@@ -566,44 +840,71 @@ export function ResumeStudio() {
                 ))}
               </div>
 
-              <div className="inline-flex rounded-lg border border-[#dedcd3] bg-[#faf9f6] p-0.5">
-                {(["compact", "balanced", "airy"] as DensityId[]).map((density) => (
-                  <button
-                    key={density}
-                    type="button"
-                    onClick={() => setDesign((d) => ({ ...d, density }))}
-                    className={cn(
-                      "pressable cursor-pointer rounded-md px-2 py-1 text-[11px] capitalize",
-                      design.density === density
-                        ? "bg-white font-medium text-[#141413] shadow-xs"
-                        : "text-[#6c6a63] hover:text-[#141413]"
-                    )}
-                  >
-                    {density}
-                  </button>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewMode((m) => (m === "ats" ? "visual" : "ats"))
+                }
+                className={cn(
+                  "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-medium",
+                  previewMode === "ats"
+                    ? "border-emerald-700 bg-emerald-800 text-white"
+                    : "border-[#dedcd3] bg-[#faf9f6] text-[#3a3935] hover:border-[#141413]"
+                )}
+              >
+                <ScanText className="h-3.5 w-3.5" />
+                ATS X-Ray
+              </button>
 
-              <div className="flex items-center gap-1.5 rounded-lg border border-[#dedcd3] bg-[#faf9f6] px-2 py-1">
-                {(Object.keys(ACCENT_PALETTES) as AccentId[]).map((accentId) => {
-                  const palette = ACCENT_PALETTES[accentId];
-                  const active = design.accent === accentId;
-                  return (
-                    <button
-                      key={accentId}
-                      type="button"
-                      title={palette.label}
-                      onClick={() => setDesign((d) => ({ ...d, accent: accentId }))}
-                      className={cn(
-                        "pressable h-4 w-4 cursor-pointer rounded-full transition-transform",
-                        active && "ring-2 ring-[#141413] ring-offset-1 ring-offset-[#faf9f6]"
-                      )}
-                      style={{ backgroundColor: palette.swatch }}
-                      aria-label={`Accent color ${palette.label}`}
-                    />
-                  );
-                })}
-              </div>
+              {previewMode === "visual" && (
+                <>
+                  <div className="inline-flex rounded-lg border border-[#dedcd3] bg-[#faf9f6] p-0.5">
+                    {(["compact", "balanced", "airy"] as DensityId[]).map(
+                      (density) => (
+                        <button
+                          key={density}
+                          type="button"
+                          onClick={() => setDesign((d) => ({ ...d, density }))}
+                          className={cn(
+                            "pressable cursor-pointer rounded-md px-2 py-1 text-[11px] capitalize",
+                            design.density === density
+                              ? "bg-white font-medium text-[#141413] shadow-xs"
+                              : "text-[#6c6a63] hover:text-[#141413]"
+                          )}
+                        >
+                          {density}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 rounded-lg border border-[#dedcd3] bg-[#faf9f6] px-2 py-1">
+                    {(Object.keys(ACCENT_PALETTES) as AccentId[]).map(
+                      (accentId) => {
+                        const palette = ACCENT_PALETTES[accentId];
+                        const active = design.accent === accentId;
+                        return (
+                          <button
+                            key={accentId}
+                            type="button"
+                            title={palette.label}
+                            onClick={() =>
+                              setDesign((d) => ({ ...d, accent: accentId }))
+                            }
+                            className={cn(
+                              "pressable h-4 w-4 cursor-pointer rounded-full transition-transform",
+                              active &&
+                                "ring-2 ring-[#141413] ring-offset-1 ring-offset-[#faf9f6]"
+                            )}
+                            style={{ backgroundColor: palette.swatch }}
+                            aria-label={`Accent color ${palette.label}`}
+                          />
+                        );
+                      }
+                    )}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -657,8 +958,9 @@ export function ResumeStudio() {
 
           <div className="flex-1 px-8 py-8">
             <ResumeSheet
-              data={resume}
+              data={activeResume}
               design={design}
+              previewMode={previewMode}
               zoom={effectiveZoom}
               onMeasureHeight={handleMeasureHeight}
             />
@@ -683,6 +985,13 @@ export function ResumeStudio() {
           setActiveTab("taste");
         }}
         onRequireApiKey={() => setSettingsOpen(true)}
+      />
+
+      <WebPreviewModal
+        open={webPreviewOpen}
+        onClose={() => setWebPreviewOpen(false)}
+        html={standaloneHtml}
+        filename={`${slug}.html`}
       />
     </div>
   );

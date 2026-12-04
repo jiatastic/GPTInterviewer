@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Crosshair, Loader2, Scissors, Sparkles } from "lucide-react";
+import {
+  Check,
+  Crosshair,
+  GitBranchPlus,
+  Loader2,
+  Scissors,
+  Sparkles,
+} from "lucide-react";
 import {
   AiSettings,
   JdTailorResult,
@@ -9,40 +16,65 @@ import {
   ResumePatch,
 } from "@/types/resume";
 import { AiRequestError, postAi } from "@/lib/ai-client";
+import { applyResumePatch } from "@/lib/export";
 import { PatchCard } from "./patch-card";
 
 interface TailorPanelProps {
-  resume: ResumeData;
+  masterResume: ResumeData;
+  activeResume: ResumeData;
+  isOnMaster: boolean;
   aiSettings: AiSettings;
   onApplyPatch: (patch: ResumePatch) => void;
+  onSaveAsVariant: (input: {
+    name: string;
+    company?: string;
+    role?: string;
+    matchScore?: number;
+    jobDescription: string;
+    data: ResumeData;
+  }) => void;
   onRequireApiKey: () => void;
 }
 
 export function TailorPanel({
-  resume,
+  masterResume,
+  activeResume,
+  isOnMaster,
   aiSettings,
   onApplyPatch,
+  onSaveAsVariant,
   onRequireApiKey,
 }: TailorPanelProps) {
   const [jd, setJd] = useState("");
+  const [variantName, setVariantName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<JdTailorResult | null>(null);
   const [appliedIds, setAppliedIds] = useState<string[]>([]);
+  const [savedVariant, setSavedVariant] = useState(false);
 
   async function runTailor() {
     if (jd.trim().length < 20 || loading) return;
     setError(null);
     setLoading(true);
     setAppliedIds([]);
+    setSavedVariant(false);
 
     try {
       const data = await postAi<JdTailorResult>(
         "/api/ai/tailor",
-        { resume, jobDescription: jd.trim() },
+        { resume: masterResume, jobDescription: jd.trim() },
         aiSettings
       );
       setResult(data);
+      const suggested = [data.suggestedCompany, data.suggestedRole]
+        .filter(Boolean)
+        .join(" · ");
+      if (suggested) {
+        setVariantName(suggested);
+      } else if (!variantName.trim()) {
+        setVariantName("Tailored Variant");
+      }
     } catch (err) {
       if (err instanceof AiRequestError && err.code === "MISSING_API_KEY") {
         setError("Add an OpenAI or OpenRouter API key to tailor against a JD.");
@@ -70,15 +102,34 @@ export function TailorPanel({
     setAppliedIds(result.patches.map((p) => p.id));
   }
 
+  function handleSaveVariant() {
+    if (!result) return;
+    let derived: ResumeData = JSON.parse(
+      JSON.stringify(isOnMaster ? masterResume : activeResume)
+    );
+    for (const patch of result.patches) {
+      derived = applyResumePatch(derived, patch);
+    }
+    onSaveAsVariant({
+      name: variantName.trim() || "Tailored Variant",
+      company: result.suggestedCompany,
+      role: result.suggestedRole,
+      matchScore: result.matchScore,
+      jobDescription: jd.trim(),
+      data: derived,
+    });
+    setSavedVariant(true);
+  }
+
   return (
     <div className="thin-scrollbar flex h-full flex-col overflow-y-auto px-4 py-4">
       <div className="space-y-1">
         <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6c6a63]">
           <Crosshair className="h-3 w-3" />
-          Truthful JD Alignment
+          Master Vault → JD Variant
         </div>
         <p className="text-[12.5px] leading-relaxed text-[#6c6a63]">
-          Paste a job description. We reframe your real experience to match what the hiring manager scans for — without ever fabricating skills.
+          Paste a Job Description. We tailor strictly from your Master Resume without fabricating skills, then let you fork a named JD Variant while keeping Master untouched.
         </p>
       </div>
 
@@ -104,7 +155,7 @@ export function TailorPanel({
           ) : (
             <>
               <Sparkles className="h-3.5 w-3.5" />
-              Tailor Resume to JD
+              Tailor from Master Resume
             </>
           )}
         </button>
@@ -131,6 +182,36 @@ export function TailorPanel({
             <p className="mt-2 text-[12.5px] leading-relaxed text-[#272624]">
               {result.verdict}
             </p>
+
+            <div className="mt-3 flex items-center gap-2 border-t border-[#efede7] pt-3">
+              <input
+                type="text"
+                value={variantName}
+                onChange={(e) => {
+                  setVariantName(e.target.value);
+                  setSavedVariant(false);
+                }}
+                placeholder="Variant name (e.g. Linear · Staff FE)"
+                className="min-w-0 flex-1 rounded-md border border-[#dcdad2] bg-[#faf9f6] px-2.5 py-1.5 text-[12px] text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleSaveVariant}
+                className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-[#0b74de] px-3 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#0961ba]"
+              >
+                {savedVariant ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Forked
+                  </>
+                ) : (
+                  <>
+                    <GitBranchPlus className="h-3.5 w-3.5" />
+                    Fork JD Variant
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {result.missingKeywords.length > 0 && (
@@ -179,7 +260,7 @@ export function TailorPanel({
                     onClick={applyAll}
                     className="pressable cursor-pointer text-[11.5px] font-medium text-[#141413] underline underline-offset-2"
                   >
-                    Apply all
+                    Apply to active
                   </button>
                 )}
               </div>

@@ -1,10 +1,12 @@
-export type TemplateId = "minimal" | "swiss" | "editorial";
+export type TemplateId = "craft" | "minimal" | "swiss" | "editorial";
 
 export type DensityId = "compact" | "balanced" | "airy";
 
-export type AccentId = "obsidian" | "slate" | "forest" | "burgundy";
+export type AccentId = "cobalt" | "obsidian" | "slate" | "forest" | "burgundy";
 
 export type PaperSize = "letter" | "a4";
+
+export type PreviewMode = "visual" | "ats";
 
 export interface ResumeBasics {
   fullName: string;
@@ -21,11 +23,13 @@ export interface ResumeBasics {
 export interface ExperienceItem {
   id: string;
   company: string;
+  companyNote?: string;
   role: string;
   location: string;
   startDate: string;
   endDate: string;
   url?: string;
+  stack?: string;
   bullets: string[];
 }
 
@@ -35,12 +39,14 @@ export interface ProjectItem {
   subtitle: string;
   date: string;
   url: string;
+  stack?: string;
   bullets: string[];
 }
 
 export interface EducationItem {
   id: string;
   school: string;
+  url?: string;
   degree: string;
   location: string;
   startDate: string;
@@ -60,6 +66,17 @@ export interface ResumeData {
   projects: ProjectItem[];
   education: EducationItem[];
   skills: SkillGroup[];
+}
+
+export interface ResumeVariant {
+  id: string;
+  name: string;
+  company?: string;
+  role?: string;
+  matchScore?: number;
+  jobDescription?: string;
+  createdAt: string;
+  data: ResumeData;
 }
 
 export interface ResumeDesign {
@@ -149,6 +166,8 @@ export interface TasteReport {
 export interface JdTailorResult {
   matchScore: number;
   verdict: string;
+  suggestedCompany?: string;
+  suggestedRole?: string;
   missingKeywords: string[];
   cutSuggestions: string[];
   patches: ResumePatch[];

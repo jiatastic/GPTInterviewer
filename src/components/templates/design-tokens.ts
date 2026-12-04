@@ -11,6 +11,15 @@ export interface AccentPalette {
 }
 
 export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
+  cobalt: {
+    id: "cobalt",
+    label: "Tech Blue",
+    swatch: "#0b74de",
+    ink: "#141413",
+    accent: "#0b74de",
+    muted: "#57554f",
+    rule: "#dcdad3",
+  },
   obsidian: {
     id: "obsidian",
     label: "Obsidian",
@@ -62,33 +71,33 @@ export interface DensityTokens {
 
 export const DENSITY_TOKENS: Record<DensityId, DensityTokens> = {
   compact: {
-    pagePaddingX: "40px",
+    pagePaddingX: "42px",
     pagePaddingY: "34px",
     sectionGap: "14px",
-    itemGap: "10px",
+    itemGap: "14px",
     bulletGap: "3px",
     bodySize: "12px",
-    bodyLeading: "1.44",
+    bodyLeading: "1.46",
     metaSize: "11px",
   },
   balanced: {
-    pagePaddingX: "48px",
-    pagePaddingY: "42px",
-    sectionGap: "18px",
-    itemGap: "13px",
-    bulletGap: "4px",
+    pagePaddingX: "52px",
+    pagePaddingY: "44px",
+    sectionGap: "20px",
+    itemGap: "20px",
+    bulletGap: "5px",
     bodySize: "12.5px",
-    bodyLeading: "1.5",
+    bodyLeading: "1.52",
     metaSize: "11.5px",
   },
   airy: {
-    pagePaddingX: "54px",
-    pagePaddingY: "48px",
-    sectionGap: "24px",
-    itemGap: "16px",
-    bulletGap: "6px",
+    pagePaddingX: "58px",
+    pagePaddingY: "52px",
+    sectionGap: "26px",
+    itemGap: "24px",
+    bulletGap: "7px",
     bodySize: "13px",
-    bodyLeading: "1.56",
+    bodyLeading: "1.58",
     metaSize: "12px",
   },
 };

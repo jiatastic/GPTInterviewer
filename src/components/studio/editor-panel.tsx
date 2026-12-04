@@ -105,7 +105,7 @@ export function EditorPanel({
     <div className="thin-scrollbar h-full overflow-y-auto px-4 py-3 pb-10">
       <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-[#e6e4dd] bg-white px-3 py-2">
         <span className="text-[12px] text-[#6c6a63]">
-          Have an existing resume or LinkedIn text?
+          Have an existing PDF resume or LinkedIn?
         </span>
         <button
           type="button"
@@ -113,7 +113,7 @@ export function EditorPanel({
           className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#dcdad2] bg-[#faf9f6] px-2.5 py-1 text-[11.5px] font-medium text-[#141413] hover:bg-[#efede7]"
         >
           <FileUp className="h-3.5 w-3.5" />
-          Import text
+          Import PDF / text
         </button>
       </div>
 
@@ -327,19 +327,60 @@ export function EditorPanel({
                     }
                     placeholder="Present"
                   />
+                  <Field
+                    label="Location"
+                    value={exp.location}
+                    onChange={(v) =>
+                      onChange({
+                        ...resume,
+                        experience: resume.experience.map((item) =>
+                          item.id === exp.id ? { ...item, location: v } : item
+                        ),
+                      })
+                    }
+                    placeholder="San Francisco, CA"
+                  />
+                  <Field
+                    label="Company URL"
+                    value={exp.url || ""}
+                    onChange={(v) =>
+                      onChange({
+                        ...resume,
+                        experience: resume.experience.map((item) =>
+                          item.id === exp.id ? { ...item, url: v } : item
+                        ),
+                      })
+                    }
+                    placeholder="company.com"
+                  />
                   <div className="col-span-2">
                     <Field
-                      label="Location"
-                      value={exp.location}
+                      label="Tech Stack (shown in monospace under role)"
+                      value={exp.stack || ""}
                       onChange={(v) =>
                         onChange({
                           ...resume,
                           experience: resume.experience.map((item) =>
-                            item.id === exp.id ? { ...item, location: v } : item
+                            item.id === exp.id ? { ...item, stack: v } : item
                           ),
                         })
                       }
-                      placeholder="San Francisco, CA"
+                      placeholder="TypeScript(React)/NodeJS/PostgreSQL/AWS"
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <Field
+                      label="Company Note (optional, e.g. Acquired by...)"
+                      value={exp.companyNote || ""}
+                      onChange={(v) =>
+                        onChange({
+                          ...resume,
+                          experience: resume.experience.map((item) =>
+                            item.id === exp.id ? { ...item, companyNote: v } : item
+                          ),
+                        })
+                      }
+                      placeholder="Acquired by L'Oréal on Mar 2018"
                     />
                   </div>
                 </div>
@@ -665,20 +706,31 @@ export function EditorPanel({
                   </IconButton>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="col-span-2">
-                    <Field
-                      label="School"
-                      value={edu.school}
-                      onChange={(v) =>
-                        onChange({
-                          ...resume,
-                          education: resume.education.map((e) =>
-                            e.id === edu.id ? { ...e, school: v } : e
-                          ),
-                        })
-                      }
-                    />
-                  </div>
+                  <Field
+                    label="School"
+                    value={edu.school}
+                    onChange={(v) =>
+                      onChange({
+                        ...resume,
+                        education: resume.education.map((e) =>
+                          e.id === edu.id ? { ...e, school: v } : e
+                        ),
+                      })
+                    }
+                  />
+                  <Field
+                    label="School URL"
+                    value={edu.url || ""}
+                    onChange={(v) =>
+                      onChange({
+                        ...resume,
+                        education: resume.education.map((e) =>
+                          e.id === edu.id ? { ...e, url: v } : e
+                        ),
+                      })
+                    }
+                    placeholder="uwaterloo.ca"
+                  />
                   <div className="col-span-2">
                     <Field
                       label="Degree"
