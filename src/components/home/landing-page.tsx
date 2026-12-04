@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -21,16 +22,27 @@ import { AccentId, ResumeData, TemplateId } from "@/types/resume";
 import { cn } from "@/lib/utils";
 import { ComparisonResumeStage } from "./comparison-resume-stage";
 import { SlopRoaster } from "./slop-roaster";
+import { NotificationCascade } from "./notification-cascade";
+import { MazeToggleSection } from "./maze-toggle-section";
+import { BrainDeckSection } from "./brain-deck-section";
 import { SelectedPlan, UpgradeModal } from "./upgrade-modal";
 
 type RoleFilter = "all" | "engineering" | "design" | "ml" | "product";
 
-const ROTATING_EXCUSES = [
+const TICKER_ROW_1 = [
   'typing "spearheaded cross-functional synergy"',
-  "paying $29.95/mo just to download a PDF",
+  "paying $29.95/mo just to unlock a PDF",
   'putting "Python: 85%" on a skill bar',
-  "saving Resume_FINAL_v9_REAL.pdf",
+  "saving Resume_FINAL_v14_REAL.pdf",
+  "multi-column sidebars breaking Workday ATS",
+];
+
+const TICKER_ROW_2 = [
   "forgetting the real numbers you shipped",
+  'starting every bullet with "Responsible for..."',
+  "hallucinated $12M revenue from generic AI",
+  "fighting Google Docs margins at 1am",
+  "getting filtered out in 6 seconds flat",
 ];
 
 const SLOP_RESUME: ResumeData = {
@@ -71,7 +83,8 @@ const VARIANT_DEMOS: VariantDemo[] = [
     label: "Linear · Staff FE",
     score: "94% fit",
     filename: "elena-lin-linear-staff-fe.pdf",
-    focus: "Emphasizes local-first sync engine, p95 latency budget, and zero-dependency craft.",
+    focus:
+      "Emphasizes local-first sync engine, p95 latency budget, and zero-dependency craft.",
     keywords: ["IndexedDB", "Local-first Sync", "50ms p95", "TypeScript SDK"],
     highlightedBullet:
       "Re-architected client sync with IndexedDB and delta snapshots, cutting cold workspace load from 2.4s to 310ms across 180K weekly teams.",
@@ -81,7 +94,8 @@ const VARIANT_DEMOS: VariantDemo[] = [
     label: "Stripe · Core Checkout",
     score: "91% fit",
     filename: "elena-lin-stripe-checkout.pdf",
-    focus: "Leads with 18-currency conversion lift, 48KB bundle cut, and inline fraud verification.",
+    focus:
+      "Leads with 18-currency conversion lift, 48KB bundle cut, and inline fraud verification.",
     keywords: ["Checkout Conversion", "Multi-Currency", "48KB Gzip", "$29M GMV"],
     highlightedBullet:
       "Led one-click checkout redesign across 18 currencies, lifting mobile conversion +3.8 pts (+$29M annualized GMV) while shrinking bundle 66%.",
@@ -91,8 +105,14 @@ const VARIANT_DEMOS: VariantDemo[] = [
     label: "Anthropic · Applied AI",
     score: "96% fit",
     filename: "elena-lin-anthropic-applied-ai.pdf",
-    focus: "Surfaces structured tool calls, eval harnesses, and 41% token-cost reduction first.",
-    keywords: ["Structured Tool Calls", "Eval Harnesses", "54% Accept Rate", "-41% Token Cost"],
+    focus:
+      "Surfaces structured tool calls, eval harnesses, and 41% token-cost reduction first.",
+    keywords: [
+      "Structured Tool Calls",
+      "Eval Harnesses",
+      "54% Accept Rate",
+      "-41% Token Cost",
+    ],
     highlightedBullet:
       "Built inline AI diff review with structured tool calls, lifting suggestion acceptance from 19% to 54% while cutting median token spend by 41%.",
   },
@@ -162,19 +182,11 @@ export function LandingPage() {
   const [heroTemplate, setHeroTemplate] = useState<TemplateId>("craft");
   const [heroAts, setHeroAts] = useState(false);
 
-  const [excuseIdx, setExcuseIdx] = useState(0);
   const [step2Template, setStep2Template] = useState<TemplateId>("craft");
   const [step2Ats, setStep2Ats] = useState(false);
   const [activeVariantId, setActiveVariantId] = useState<string>("linear");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [upgradePlan, setUpgradePlan] = useState<SelectedPlan | null>(null);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setExcuseIdx((i) => (i + 1) % ROTATING_EXCUSES.length);
-    }, 2400);
-    return () => clearInterval(timer);
-  }, []);
 
   const heroDesign = {
     template: heroTemplate,
@@ -208,8 +220,8 @@ export function LandingPage() {
       : GALLERY_CARDS.filter((c) => c.category === roleFilter);
 
   return (
-    <div className="min-h-screen bg-[#fcf5e2] text-[#111318]">
-      <div className="sticky top-4 z-40 mx-auto max-w-[920px] px-4">
+    <div className="min-h-screen overflow-x-clip bg-[#fcf5e2] text-[#111318]">
+      <div className="sticky top-4 z-40 mx-auto max-w-[960px] px-4">
         <header className="flex h-[56px] items-center justify-between rounded-full border border-[#111318]/10 bg-[#fdfdfb]/90 px-3 pl-4 shadow-[0_12px_32px_-16px_rgba(17,19,24,0.18)] backdrop-blur-md">
           <Link
             href="/"
@@ -227,6 +239,12 @@ export function LandingPage() {
               className="rounded-full px-3.5 py-1.5 text-[13.5px] font-medium text-[#111318]/75 transition-colors hover:bg-[#111318]/5 hover:text-[#111318]"
             >
               How it works
+            </a>
+            <a
+              href="#old-vs-new"
+              className="rounded-full px-3.5 py-1.5 text-[13.5px] font-medium text-[#111318]/75 transition-colors hover:bg-[#111318]/5 hover:text-[#111318]"
+            >
+              Old vs New
             </a>
             <a
               href="#templates"
@@ -253,7 +271,7 @@ export function LandingPage() {
               href="/studio"
               className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#111318] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1d4ed8]"
             >
-              Build my resume
+              Hire Interviewer
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -261,22 +279,68 @@ export function LandingPage() {
       </div>
 
       <main>
-        <section className="mx-auto max-w-[1160px] px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
-          <div className="mx-auto max-w-[880px] text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#111318]/12 bg-white/80 px-3.5 py-1 font-tech text-[11px] uppercase tracking-[0.06em] text-[#111318]">
-              <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" />
-              0 AI clichés · 100% ATS · Free vector PDF
-            </div>
+        <section className="relative mx-auto max-w-[1160px] px-5 pt-14 pb-16 sm:px-8 sm:pt-20">
+          <div className="pointer-events-none relative mx-auto max-w-[920px] text-center">
+            <motion.div
+              drag
+              dragSnapToOrigin
+              whileHover={{ scale: 1.07, rotate: -6 }}
+              whileTap={{ scale: 0.96, cursor: "grabbing" }}
+              className="pointer-events-auto absolute -top-2 left-0 hidden cursor-grab rounded-full border border-[#111318]/15 bg-[#f8e9be] px-3.5 py-1.5 font-tech text-[11px] font-medium text-[#111318] shadow-sm select-none lg:inline-flex"
+              style={{ rotate: -5 }}
+              title="Drag me!"
+            >
+              0 AI CLICHÉS ✦
+            </motion.div>
 
-            <h1 className="font-display mt-6 text-[44px] font-medium leading-[0.99] tracking-[-0.04em] text-[#111318] [text-wrap:balance] sm:text-[68px] lg:text-[84px]">
-              The way you build resumes is about to change forever.
+            <motion.div
+              drag
+              dragSnapToOrigin
+              whileHover={{ scale: 1.07, rotate: 6 }}
+              whileTap={{ scale: 0.96, cursor: "grabbing" }}
+              className="pointer-events-auto absolute top-4 right-0 hidden cursor-grab rounded-full border border-[#1d4ed8]/25 bg-[#1d4ed8] px-3.5 py-1.5 font-tech text-[11px] text-white shadow-sm select-none lg:inline-flex"
+              style={{ rotate: 4 }}
+              title="Drag me!"
+            >
+              100% ATS PASS
+            </motion.div>
+
+            <motion.div
+              drag
+              dragSnapToOrigin
+              whileHover={{ scale: 1.07, rotate: 4 }}
+              whileTap={{ scale: 0.96, cursor: "grabbing" }}
+              className="pointer-events-auto absolute bottom-2 left-6 hidden cursor-grab rounded-full border border-[#143d1d]/25 bg-[#143d1d] px-3.5 py-1.5 font-tech text-[11px] text-[#72d184] shadow-sm select-none lg:inline-flex"
+              style={{ rotate: 3 }}
+              title="Drag me!"
+            >
+              FREE VECTOR PDF
+            </motion.div>
+
+            <motion.div
+              drag
+              dragSnapToOrigin
+              whileHover={{ scale: 1.07, rotate: -5 }}
+              whileTap={{ scale: 0.96, cursor: "grabbing" }}
+              className="pointer-events-auto absolute right-6 bottom-0 hidden cursor-grab rounded-full border border-[#f42615]/25 bg-[#ffb4af] px-3.5 py-1.5 font-tech text-[11px] text-[#8a140a] shadow-sm select-none lg:inline-flex"
+              style={{ rotate: -4 }}
+              title="Drag me!"
+            >
+              NO $29.95 TRAP
+            </motion.div>
+
+            <h1 className="font-display pointer-events-auto mx-auto max-w-[820px] text-[44px] font-medium leading-[0.98] tracking-[-0.04em] text-[#111318] [text-wrap:balance] sm:text-[68px] lg:text-[84px]">
+              The way you build resumes is about to change forever
+              <span className="animate-blink ml-1 font-tech text-[#1d4ed8]">
+                _
+              </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[540px] text-[18px] leading-[1.55] text-[#111318]/65">
-              Meet the AI career interviewer that pulls real numbers out of your work and typesets a 1-page resume with unmistakable taste.
+            <p className="pointer-events-auto mx-auto mt-5 max-w-[540px] text-[18px] leading-[1.55] text-[#111318]/65">
+              Meet the AI career interviewer that pulls real numbers out of your work, roasts every cliché, and typesets a 1-page resume with unmistakable taste.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/studio"
                 className="pressable inline-flex items-center gap-2 rounded-full bg-[#1d4ed8] px-6 py-3.5 text-[15px] font-medium text-white shadow-[0_14px_30px_-14px_rgba(29,78,216,0.55)] hover:bg-[#1e40af]"
@@ -294,9 +358,18 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-12 rounded-[28px] border border-[#111318]/10 bg-[#f8e9be]/70 p-4 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
-              <div className="inline-flex flex-wrap rounded-full bg-white/85 p-1 ring-1 ring-[#111318]/10">
+          <div className="mt-12 rounded-[30px] border-[3px] border-[#111318] bg-[#1e1f24] p-3 shadow-[0_32px_70px_-28px_rgba(17,19,24,0.45)] sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-[#f42615]" />
+                <span className="h-3 w-3 rounded-full bg-[#eebf12]" />
+                <span className="h-3 w-3 rounded-full bg-[#72d184]" />
+                <span className="ml-2 font-tech text-[11px] uppercase tracking-[0.08em] text-white/55">
+                  STUDIO MONITOR · v2.0
+                </span>
+              </div>
+
+              <div className="inline-flex flex-wrap rounded-full bg-white/10 p-1">
                 {(["craft", "minimal", "swiss", "editorial"] as TemplateId[]).map(
                   (tpl) => {
                     const active = !heroAts && heroTemplate === tpl;
@@ -309,10 +382,10 @@ export function LandingPage() {
                           setHeroTemplate(tpl);
                         }}
                         className={cn(
-                          "pressable cursor-pointer rounded-full px-3.5 py-1 text-[12.5px] font-medium capitalize",
+                          "pressable cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium capitalize",
                           active
-                            ? "bg-[#111318] text-white"
-                            : "text-[#111318]/65 hover:text-[#111318]"
+                            ? "bg-white text-[#111318]"
+                            : "text-white/70 hover:text-white"
                         )}
                       >
                         {tpl}
@@ -324,10 +397,10 @@ export function LandingPage() {
                   type="button"
                   onClick={() => setHeroAts((v) => !v)}
                   className={cn(
-                    "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 text-[12.5px] font-medium",
+                    "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium",
                     heroAts
                       ? "bg-[#1d4ed8] text-white"
-                      : "text-[#111318]/65 hover:text-[#111318]"
+                      : "text-white/70 hover:text-white"
                   )}
                 >
                   <ScanText className="h-3.5 w-3.5" />
@@ -335,12 +408,12 @@ export function LandingPage() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex rounded-full bg-white/85 p-1 ring-1 ring-[#111318]/10">
+              <div className="flex items-center gap-2">
+                <div className="inline-flex rounded-full bg-white/10 p-1">
                   {[
-                    { label: "AI Slop", pct: 100 },
+                    { label: "Slop", pct: 100 },
                     { label: "Split", pct: 40 },
-                    { label: "Interviewed", pct: 0 },
+                    { label: "Taste", pct: 0 },
                   ].map((mode) => {
                     const active =
                       !heroAts &&
@@ -358,10 +431,10 @@ export function LandingPage() {
                           setSplitPercent(mode.pct);
                         }}
                         className={cn(
-                          "pressable cursor-pointer rounded-full px-3 py-1 text-[12px] font-medium",
+                          "pressable cursor-pointer rounded-full px-2.5 py-0.5 text-[11.5px] font-medium",
                           active
                             ? "bg-[#1d4ed8] text-white"
-                            : "text-[#111318]/65 hover:text-[#111318]"
+                            : "text-white/65 hover:text-white"
                         )}
                       >
                         {mode.label}
@@ -369,19 +442,8 @@ export function LandingPage() {
                     );
                   })}
                 </div>
-
-                <span className="hidden rounded-full bg-white/90 px-3 py-1.5 font-tech text-[11px] tabular-nums ring-1 ring-[#111318]/10 sm:inline-flex">
-                  TASTE{" "}
-                  <strong
-                    className={cn(
-                      "ml-1.5",
-                      displayedLint.score >= 85
-                        ? "text-[#143d1d]"
-                        : "text-[#f42615]"
-                    )}
-                  >
-                    {displayedLint.score}/100
-                  </strong>
+                <span className="hidden rounded-full bg-white/10 px-2.5 py-1 font-tech text-[10.5px] tabular-nums text-white sm:inline-flex">
+                  {displayedLint.score}/100
                 </span>
               </div>
             </div>
@@ -396,16 +458,13 @@ export function LandingPage() {
               height={520}
             />
 
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-2 text-[13px] text-[#111318]/65">
-              <span className="font-tech text-[11.5px]">
-                ← drag the cobalt handle to wipe away AI clichés
-              </span>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 font-tech text-[11px] text-white/60">
+              <span>← drag the cobalt slider across the glass</span>
               <Link
                 href={`/studio?template=${heroTemplate}`}
-                className="inline-flex items-center gap-1 font-medium text-[#1d4ed8] hover:underline"
+                className="inline-flex items-center gap-1 text-[#93c5fd] hover:text-white"
               >
-                Open in Studio
-                <ArrowRight className="h-3.5 w-3.5" />
+                LAUNCH FULL STUDIO →
               </Link>
             </div>
           </div>
@@ -423,245 +482,282 @@ export function LandingPage() {
 
         <section
           id="truth"
-          className="border-y border-[#111318]/8 bg-[#fdfdfb] py-24 sm:py-32"
+          className="border-y border-[#111318]/10 bg-[#fdfdfb] py-24 sm:py-32"
         >
-          <div className="mx-auto max-w-[920px] px-5 text-center sm:px-8">
-            <h2 className="font-display text-[36px] font-medium leading-[1.06] tracking-[-0.035em] text-[#111318] sm:text-[58px]">
+          <div className="mx-auto max-w-[960px] px-5 text-center sm:px-8">
+            <h2 className="font-display text-[38px] font-medium leading-[1.1] tracking-[-0.035em] text-[#111318] sm:text-[62px]">
               Writing a resume is easy.
               <br />
               <span className="text-[#111318]/45">Knowing </span>
-              <span className="inline-block rounded-[14px] bg-[#edf2ff] px-3 py-0.5 text-[#1d4ed8]">
+              <span className="relative mx-1 inline-block border-2 border-[#1d4ed8] bg-[#edf2ff]/80 px-3.5 py-0.5 text-[#1d4ed8]">
                 what gets interviews
+                <span className="absolute -top-1.5 -left-1.5 h-2.5 w-2.5 border-2 border-[#1d4ed8] bg-white" />
+                <span className="absolute -top-1.5 -right-1.5 h-2.5 w-2.5 border-2 border-[#1d4ed8] bg-white" />
+                <span className="absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 border-2 border-[#1d4ed8] bg-white" />
+                <span className="absolute -right-1.5 -bottom-1.5 h-2.5 w-2.5 border-2 border-[#1d4ed8] bg-white" />
+                <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 rounded bg-[#1d4ed8] px-1.5 py-0.5 font-tech text-[9.5px] tracking-normal whitespace-nowrap text-white">
+                  364 × 68
+                </span>
               </span>{" "}
               <span className="text-[#111318]/45">is hard.</span>
             </h2>
 
-            <div className="mt-12 space-y-4">
-              <p className="text-[19px] text-[#111318]/65 sm:text-[22px]">
-                Bad resumes come from
-              </p>
+            <p className="mt-14 text-[20px] text-[#575b66] sm:text-[22px]">
+              Good offers don&apos;t come from
+            </p>
+          </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setExcuseIdx((i) => (i + 1) % ROTATING_EXCUSES.length)
-                }
-                title="Click to cycle"
-                className="pressable inline-flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-[#111318]/12 bg-[#fcf5e2] px-6 py-3 font-tech text-[14px] text-[#111318] shadow-xs hover:border-[#1d4ed8] sm:text-[16px]"
-              >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-[#f42615]" />
-                <span className="truncate">{ROTATING_EXCUSES[excuseIdx]}</span>
-              </button>
-
-              <p className="pt-4 font-display text-[22px] font-medium tracking-[-0.02em] text-[#111318] sm:text-[28px]">
-                That&apos;s called resume theater.
-                <br />
-                <span className="text-[#575b66]">
-                  And recruiters spot it in 6 seconds.
+          <div className="marquee-wrap mt-6 space-y-3 overflow-hidden py-2">
+            <div className="animate-marquee-left gap-3">
+              {[...TICKER_ROW_1, ...TICKER_ROW_1].map((item, idx) => (
+                <span
+                  key={`r1-${idx}`}
+                  className="mx-1.5 inline-flex items-center gap-2 rounded-full border border-[#111318]/12 bg-[#fcf5e2] px-5 py-2.5 font-tech text-[13.5px] whitespace-nowrap text-[#111318]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#f42615]" />
+                  {item}
                 </span>
-              </p>
+              ))}
             </div>
+            <div className="animate-marquee-right gap-3">
+              {[...TICKER_ROW_2, ...TICKER_ROW_2].map((item, idx) => (
+                <span
+                  key={`r2-${idx}`}
+                  className="mx-1.5 inline-flex items-center gap-2 rounded-full border border-[#111318]/10 bg-[#f4f3ee] px-5 py-2.5 font-tech text-[13.5px] whitespace-nowrap text-[#575b66]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#111318]/35" />
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mx-auto mt-10 max-w-[720px] px-5 text-center">
+            <p className="font-display text-[24px] font-medium tracking-[-0.025em] text-[#111318] sm:text-[32px]">
+              That&apos;s called resume theater.
+              <br />
+              <span className="text-[#575b66]">
+                And recruiters spot it in 6 seconds.
+              </span>
+            </p>
           </div>
         </section>
 
         <section
           id="how-it-works"
-          className="mx-auto max-w-[1180px] space-y-6 px-4 py-16 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-20 px-4 py-20 sm:px-8 sm:py-28"
         >
-          <div className="rounded-[32px] bg-[#f8e9be] p-7 text-[#111318] sm:p-12">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.95fr_1.15fr]">
-              <div>
-                <span className="inline-block rounded-full bg-[#111318] px-3.5 py-1 font-tech text-[11px] uppercase tracking-[0.08em] text-[#f8e9be]">
-                  Step 01 — Interview
-                </span>
-
-                <h2 className="font-display mt-5 text-[36px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[52px]">
-                  First, we interview the real work out of you.
-                </h2>
-
-                <div className="mt-5 space-y-1.5 text-[18px] leading-[1.5] text-[#111318]/75">
-                  <p>No blank text boxes.</p>
-                  <p>No corporate word salad.</p>
-                  <p>Just 2 sharp questions. Real numbers. 1-click diffs.</p>
-                </div>
-
-                <p className="mt-5 font-tech text-[11.5px] uppercase tracking-[0.06em] text-[#111318]/60">
-                  Try clicking the interactive red-pen roaster →
-                </p>
-              </div>
-
-              <SlopRoaster />
-            </div>
+          <div className="mb-10 text-center">
+            <span className="font-tech text-[11px] uppercase tracking-[0.08em] text-[#1d4ed8]">
+              Scroll through the filing cabinet
+            </span>
+            <h2 className="font-display mt-2 text-[36px] font-medium leading-[1.03] tracking-[-0.035em] text-[#111318] sm:text-[54px]">
+              Three steps. Zero resume theater.
+            </h2>
           </div>
 
-          <div className="rounded-[32px] bg-[#1d4ed8] p-7 text-white sm:p-12">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.92fr_1.18fr]">
-              <div>
-                <span className="inline-block rounded-full bg-white/15 px-3.5 py-1 font-tech text-[11px] uppercase tracking-[0.08em] text-[#edf2ff]">
-                  Step 02 — Typeset & X-Ray
-                </span>
-
-                <h2 className="font-display mt-5 text-[36px] font-medium leading-[1.03] tracking-[-0.035em] text-white sm:text-[52px]">
-                  Editorial taste. Zero ATS guesswork.
-                </h2>
-
-                <p className="mt-4 text-[17px] leading-[1.6] text-white/80">
-                  Switch between 4 recruiter-approved templates and flip on{" "}
-                  <strong className="font-medium text-white">ATS X-Ray</strong>{" "}
-                  to inspect the exact linear text stream Greenhouse, Lever, and
-                  Workday read.
-                </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {(["craft", "minimal", "swiss", "editorial"] as TemplateId[]).map(
-                    (tpl) => {
-                      const active = !step2Ats && step2Template === tpl;
-                      return (
-                        <button
-                          key={tpl}
-                          type="button"
-                          onClick={() => {
-                            setStep2Ats(false);
-                            setStep2Template(tpl);
-                          }}
-                          className={cn(
-                            "pressable cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium capitalize",
-                            active
-                              ? "bg-white text-[#1d4ed8]"
-                              : "bg-white/12 text-white hover:bg-white/20"
-                          )}
-                        >
-                          {tpl}
-                        </button>
-                      );
-                    }
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setStep2Ats((v) => !v)}
-                    className={cn(
-                      "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium",
-                      step2Ats
-                        ? "bg-[#111318] text-white"
-                        : "bg-white/12 text-white hover:bg-white/20"
-                    )}
-                  >
-                    <ScanText className="h-3.5 w-3.5" />
-                    {step2Ats ? "ATS Vision ON" : "Flip ATS X-Ray"}
-                  </button>
-                </div>
-
-                <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 font-tech text-[11px] text-[#c7d7fe]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#72d184]" />
-                  VECTOR TEXT · SINGLE READING FLOW · 100% ATS PASS
-                </div>
+          <div className="space-y-8">
+            <div className="md:sticky md:top-[84px] md:z-10">
+              <div className="inline-flex items-center rounded-t-[18px] bg-[#f8e9be] px-5 py-2 font-tech text-[11.5px] uppercase tracking-[0.08em] text-[#111318]">
+                01 · Interview
               </div>
-
-              <div className="rounded-[20px] bg-white/12 p-3 ring-1 ring-white/20">
-                <ScaledResumeFrame
-                  data={STARTER_PRESETS[0].data}
-                  design={step2Design}
-                  mode={step2Ats ? "ats" : "visual"}
-                  maxHeight={420}
-                  className="rounded-[14px] bg-white shadow-2xl"
-                />
+              <div className="rounded-[28px] rounded-tl-none border border-[#111318]/10 bg-[#f8e9be] p-7 text-[#111318] shadow-[0_24px_60px_-30px_rgba(17,19,24,0.22)] sm:p-11">
+                <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.92fr_1.18fr]">
+                  <div>
+                    <h3 className="font-display text-[34px] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[48px]">
+                      First, we interview the real work out of you.
+                    </h3>
+                    <div className="mt-5 space-y-1.5 text-[17.5px] leading-[1.5] text-[#111318]/75">
+                      <p>Type or click a messy bullet on the right.</p>
+                      <p>Watch the red pen strike every buzzword.</p>
+                      <p>Answer 1 question. Get a 100/100 diff.</p>
+                    </div>
+                  </div>
+                  <SlopRoaster />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="rounded-[32px] bg-[#143d1d] p-7 text-white sm:p-12">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.95fr_1.15fr]">
-              <div>
-                <span className="inline-block rounded-full bg-[#72d184]/20 px-3.5 py-1 font-tech text-[11px] uppercase tracking-[0.08em] text-[#72d184]">
-                  Step 03 — Tailor & Ship
-                </span>
-
-                <h2 className="font-display mt-5 text-[36px] font-medium leading-[1.03] tracking-[-0.035em] text-white sm:text-[52px]">
-                  One Master Resume. Infinite tailored forks.
-                </h2>
-
-                <div className="mt-5 space-y-1 text-[17.5px] leading-[1.55] text-[#d5ecd9]">
-                  <p>Paste a JD.</p>
-                  <p>Fork a named variant.</p>
-                  <p>Export a vector PDF + standalone Read.cv-style webpage.</p>
-                  <p className="font-medium text-[#72d184]">Ready to send.</p>
+            <div className="md:sticky md:top-[112px] md:z-20">
+              <div className="flex md:justify-center">
+                <div className="inline-flex items-center rounded-t-[18px] bg-[#1d4ed8] px-5 py-2 font-tech text-[11.5px] uppercase tracking-[0.08em] text-[#edf2ff]">
+                  02 · Typeset & X-Ray
                 </div>
+              </div>
+              <div className="rounded-[28px] border border-[#1d4ed8] bg-[#1d4ed8] p-7 text-white shadow-[0_28px_64px_-28px_rgba(29,78,216,0.5)] sm:p-11">
+                <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.92fr_1.18fr]">
+                  <div>
+                    <h3 className="font-display text-[34px] font-medium leading-[1.03] tracking-[-0.035em] text-white sm:text-[48px]">
+                      Editorial taste. Zero ATS guesswork.
+                    </h3>
+                    <p className="mt-4 text-[17px] leading-[1.55] text-white/80">
+                      Flip between 4 recruiter-approved templates and{" "}
+                      <strong className="font-medium text-white">
+                        ATS Robot Vision
+                      </strong>{" "}
+                      to see the exact linear text stream Greenhouse and Workday read.
+                    </p>
 
-                <div className="mt-7 flex flex-wrap gap-2">
-                  {VARIANT_DEMOS.map((v) => {
-                    const active = v.id === activeVariant.id;
-                    return (
+                    <div className="mt-6 flex flex-wrap gap-2">
+                      {(["craft", "minimal", "swiss", "editorial"] as TemplateId[]).map(
+                        (tpl) => {
+                          const active = !step2Ats && step2Template === tpl;
+                          return (
+                            <button
+                              key={tpl}
+                              type="button"
+                              onClick={() => {
+                                setStep2Ats(false);
+                                setStep2Template(tpl);
+                              }}
+                              className={cn(
+                                "pressable cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium capitalize",
+                                active
+                                  ? "bg-white text-[#1d4ed8]"
+                                  : "bg-white/14 text-white hover:bg-white/22"
+                              )}
+                            >
+                              {tpl}
+                            </button>
+                          );
+                        }
+                      )}
                       <button
-                        key={v.id}
                         type="button"
-                        onClick={() => setActiveVariantId(v.id)}
+                        onClick={() => setStep2Ats((v) => !v)}
                         className={cn(
-                          "pressable cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium",
-                          active
-                            ? "bg-[#72d184] text-[#0a2610]"
-                            : "bg-white/10 text-white hover:bg-white/18"
+                          "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium",
+                          step2Ats
+                            ? "bg-[#111318] text-white"
+                            : "bg-white/14 text-white hover:bg-white/22"
                         )}
                       >
-                        {v.label}
+                        <ScanText className="h-3.5 w-3.5" />
+                        {step2Ats ? "ATS Vision ON" : "Flip ATS X-Ray"}
                       </button>
-                    );
-                  })}
+                    </div>
+
+                    <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/12 px-3.5 py-1.5 font-tech text-[11px] text-[#c7d7fe]">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#72d184]" />
+                      VECTOR TEXT · LINEAR FLOW · 100% ATS PASS
+                    </div>
+                  </div>
+
+                  <div className="rounded-[20px] bg-white/12 p-3 ring-1 ring-white/20">
+                    <ScaledResumeFrame
+                      data={STARTER_PRESETS[0].data}
+                      design={step2Design}
+                      mode={step2Ats ? "ats" : "visual"}
+                      maxHeight={400}
+                      className="rounded-[14px] bg-white shadow-2xl"
+                    />
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div className="rounded-[22px] border border-white/12 bg-[#0d2b14] p-6 shadow-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+            <div className="md:sticky md:top-[140px] md:z-30">
+              <div className="flex md:justify-end">
+                <div className="inline-flex items-center rounded-t-[18px] bg-[#143d1d] px-5 py-2 font-tech text-[11.5px] uppercase tracking-[0.08em] text-[#72d184]">
+                  03 · Tailor & Ship
+                </div>
+              </div>
+              <div className="rounded-[28px] rounded-tr-none border border-[#143d1d] bg-[#143d1d] p-7 text-white shadow-[0_32px_70px_-28px_rgba(10,38,16,0.55)] sm:p-11">
+                <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.95fr_1.15fr]">
                   <div>
-                    <div className="font-display text-[20px] font-medium text-white">
-                      {activeVariant.label}
+                    <h3 className="font-display text-[34px] font-medium leading-[1.03] tracking-[-0.035em] text-white sm:text-[48px]">
+                      One Master Resume. Infinite tailored forks.
+                    </h3>
+                    <div className="mt-5 space-y-1 text-[17.5px] leading-[1.55] text-[#d5ecd9]">
+                      <p>Paste a JD.</p>
+                      <p>Fork a named variant.</p>
+                      <p>Export vector PDF + standalone Read.cv-style webpage.</p>
+                      <p className="font-medium text-[#72d184]">Ready to ship.</p>
                     </div>
-                    <div className="mt-0.5 font-tech text-[11.5px] text-[#72d184]">
-                      {activeVariant.filename}
+
+                    <div className="mt-7 flex flex-wrap gap-2">
+                      {VARIANT_DEMOS.map((v) => {
+                        const active = v.id === activeVariant.id;
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setActiveVariantId(v.id)}
+                            className={cn(
+                              "pressable cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium",
+                              active
+                                ? "bg-[#72d184] text-[#0a2610]"
+                                : "bg-white/10 text-white hover:bg-white/18"
+                            )}
+                          >
+                            {v.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#72d184]/20 px-3 py-1 font-tech text-[12px] text-[#72d184]">
-                    {activeVariant.score}
-                  </span>
-                </div>
 
-                <p className="mt-4 text-[14px] leading-relaxed text-white/75">
-                  {activeVariant.focus}
-                </p>
+                  <div className="rounded-[22px] border border-white/12 bg-[#0d2b14] p-6 shadow-2xl">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                      <div>
+                        <div className="font-display text-[20px] font-medium text-white">
+                          {activeVariant.label}
+                        </div>
+                        <div className="mt-0.5 font-tech text-[11.5px] text-[#72d184]">
+                          {activeVariant.filename}
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-[#72d184]/20 px-3 py-1 font-tech text-[12px] text-[#72d184]">
+                        {activeVariant.score}
+                      </span>
+                    </div>
 
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {activeVariant.keywords.map((kw) => (
-                    <span
-                      key={kw}
-                      className="rounded-full border border-white/15 bg-white/6 px-2.5 py-0.5 font-tech text-[11px] text-[#d5ecd9]"
-                    >
-                      {kw}
-                    </span>
-                  ))}
-                </div>
+                    <p className="mt-4 text-[14px] leading-relaxed text-white/75">
+                      {activeVariant.focus}
+                    </p>
 
-                <div className="mt-5 rounded-[14px] bg-white p-4 text-[#111318]">
-                  <div className="font-tech text-[10px] uppercase tracking-[0.08em] text-[#1d4ed8]">
-                    Top tailored bullet
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {activeVariant.keywords.map((kw) => (
+                        <span
+                          key={kw}
+                          className="rounded-full border border-white/15 bg-white/6 px-2.5 py-0.5 font-tech text-[11px] text-[#d5ecd9]"
+                        >
+                          {kw}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 rounded-[14px] bg-white p-4 text-[#111318]">
+                      <div className="font-tech text-[10px] uppercase tracking-[0.08em] text-[#1d4ed8]">
+                        Top tailored bullet
+                      </div>
+                      <p className="mt-1.5 text-[14px] font-medium leading-[1.5]">
+                        {activeVariant.highlightedBullet}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-4 font-tech text-[11px] text-white/65">
+                      <span className="inline-flex items-center gap-1.5">
+                        <FileText className="h-3.5 w-3.5 text-[#72d184]" />
+                        Auto-named vector PDF
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="h-3.5 w-3.5 text-[#72d184]" />
+                        1-file HTML web CV
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-1.5 text-[14px] font-medium leading-[1.5]">
-                    {activeVariant.highlightedBullet}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3 font-tech text-[11px] text-white/65">
-                  <span className="inline-flex items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5 text-[#72d184]" />
-                    Auto-named vector PDF
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Globe className="h-3.5 w-3.5 text-[#72d184]" />
-                    1-file HTML web CV
-                  </span>
                 </div>
               </div>
             </div>
           </div>
         </section>
+
+        <NotificationCascade />
+
+        <MazeToggleSection />
+
+        <BrainDeckSection />
 
         <section
           id="templates"
@@ -677,7 +773,7 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1 rounded-full bg-white/80 p-1 ring-1 ring-[#111318]/10">
+            <div className="inline-flex flex-wrap gap-1 rounded-full bg-white/85 p-1 ring-1 ring-[#111318]/10">
               {(
                 [
                   { id: "all", label: "All" },

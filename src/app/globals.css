@@ -127,8 +127,58 @@ body {
   }
 }
 
+@keyframes blinkCursor {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
 .animate-float-slow {
   animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-blink {
+  animation: blinkCursor 1s steps(1, end) infinite;
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 28s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 32s linear infinite;
+}
+
+.marquee-wrap:hover .animate-marquee-left,
+.marquee-wrap:hover .animate-marquee-right {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -137,7 +187,10 @@ body {
   .sheet-fade {
     transition: none;
   }
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-blink,
+  .animate-marquee-left,
+  .animate-marquee-right {
     animation: none;
   }
 }
