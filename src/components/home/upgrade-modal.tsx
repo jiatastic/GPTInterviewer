@@ -66,15 +66,14 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#ff5a00]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]" />
+            <div className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#e6f3fe] px-2 py-0.5 text-[12px] font-semibold text-[#0075de]">
               {details.name}
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-[36px] font-medium tracking-[-0.04em] leading-none text-[#141414] tabular-nums">
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-[40px] font-bold tracking-[-0.035em] leading-none text-[#191918] tabular-nums">
                 {details.price}
               </span>
-              <span className="font-mono text-[11px] text-black/45">
+              <span className="text-[13px] font-medium text-[#78736f]">
                 {details.cadence}
               </span>
             </div>
@@ -94,10 +93,10 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
           {details.tagline}
         </p>
 
-        <ul className="mt-5 space-y-2.5 border-y border-black/[0.07] py-4 text-[13px] text-[#141414]">
+        <ul className="mt-5 space-y-2.5 border-y border-[#f6f5f4] py-4 text-[14px] text-[#31302e]">
           {details.highlights.map((item) => (
             <li key={item} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#ff5a00]" />
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0075de]" />
               <span>{item}</span>
             </li>
           ))}
@@ -109,19 +108,19 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
               href={details.stripeEnvUrl}
               target="_blank"
               rel="noreferrer"
-              className="pressable flex w-full items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#2a2a2a]"
+              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#005bab]"
             >
               Continue to Stripe Checkout
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </a>
           ) : (
             <Link
               href={`/studio?plan=${plan}`}
               onClick={onClose}
-              className="pressable flex w-full items-center justify-center gap-2 rounded-full bg-[#141414] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#2a2a2a]"
+              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#005bab]"
             >
               Try full Studio right now (Free + BYOK)
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           )}
 

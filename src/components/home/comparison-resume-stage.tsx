@@ -131,16 +131,16 @@ export function ComparisonResumeStage({
 
           {splitPercent > 3 && splitPercent < 97 && (
             <div
-              className="pointer-events-none absolute top-0 bottom-0 z-10 w-px bg-[#ff5a00]"
+              className="pointer-events-none absolute top-0 bottom-0 z-10 w-[2px] bg-[#0075de]"
               style={{ left: `${splitPercent}%` }}
             >
-              <div className="absolute top-1/2 left-1/2 flex h-9 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/10 bg-[#141414] text-white shadow-md">
+              <div className="absolute top-1/2 left-1/2 flex h-9 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-white/20 bg-[#0075de] text-white shadow-md">
                 <GripVertical className="h-3.5 w-3.5" />
               </div>
-              <span className="absolute top-3 right-2.5 rounded-full bg-rose-600 px-2 py-0.5 font-mono text-[9.5px] font-medium whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 right-2.5 rounded-[6px] bg-[#e32d14] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-xs">
                 AI Slop
               </span>
-              <span className="absolute top-3 left-2.5 rounded-full bg-[#141414] px-2 py-0.5 font-mono text-[9.5px] font-medium whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 left-2.5 rounded-[6px] bg-[#191918] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-xs">
                 Interviewed
               </span>
             </div>
