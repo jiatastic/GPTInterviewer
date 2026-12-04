@@ -300,6 +300,96 @@ export const STARTER_PRESETS: StarterPreset[] = [
       ],
     },
   },
+  {
+    id: "pm",
+    label: "Founding Product Lead",
+    role: "Minimal · Zero-to-One Growth",
+    defaultTemplate: "minimal",
+    defaultAccent: "slate",
+    defaultShowSummary: true,
+    data: {
+      basics: {
+        fullName: "Claire Sato",
+        headline: "Head of Product — Developer & AI Infrastructure",
+        email: "claire@clairesato.co",
+        phone: "(415) 603-8820",
+        location: "San Francisco, CA",
+        website: "clairesato.co",
+        linkedin: "linkedin.com/in/clairesato",
+        github: "github.com/clairesato",
+        summary:
+          "Former engineer turned product lead. Scaled self-serve developer tools from first 10 design partners to $18M ARR and 42% net dollar expansion.",
+      },
+      experience: [
+        {
+          id: "exp_pm1",
+          company: "Northstar Cloud",
+          role: "Head of Product",
+          location: "San Francisco, CA",
+          startDate: "2022",
+          endDate: "Present",
+          url: "northstar.dev",
+          stack: "PLG/Usage-Based Pricing/Enterprise Security/SQL",
+          bullets: [
+            "Grew self-serve ARR from $2.1M to $18.4M in 26 months by replacing sales-gated trials with a 3-minute CLI onboarding flow (4.2x activation lift).",
+            "Launched usage-based team tiers and SOC2 enterprise controls, lifting average contract value from $6K to $44K across 190 mid-market teams.",
+            "Hired and managed 3 PMs and 2 product designers; instituted weekly customer-call synthesis that cut roadmap churn by half.",
+          ],
+        },
+        {
+          id: "exp_pm2",
+          company: "Relay API",
+          companyNote: "Acquired by Cloudflare in 2022",
+          role: "Senior Product Manager",
+          location: "New York, NY",
+          startDate: "2019",
+          endDate: "2022",
+          url: "relayapi.io",
+          stack: "Webhooks/SDKs/Billing/Analytics",
+          bullets: [
+            "Owned the developer dashboard, webhook debugger, and Stripe billing integration serving 65K monthly active engineers.",
+            "Shipped replayable event logs that cut support ticket volume by 39% and became the #1 cited upgrade driver in enterprise win/loss interviews.",
+          ],
+        },
+      ],
+      projects: [
+        {
+          id: "proj_pm1",
+          name: "Pricing Teardowns",
+          subtitle: "Monthly essays on developer tool monetization",
+          date: "2024",
+          url: "clairesato.co/writing",
+          bullets: [
+            "Read by 28K founders and PMs; cited in a16z and Bessemer developer-tools benchmarks.",
+          ],
+        },
+      ],
+      education: [
+        {
+          id: "edu_pm1",
+          school: "UC Berkeley",
+          url: "berkeley.edu",
+          degree: "B.S., Electrical Engineering & Computer Sciences",
+          location: "Berkeley, CA",
+          startDate: "2014",
+          endDate: "2018",
+          details: "Regents' and Chancellor's Scholar",
+        },
+      ],
+      skills: [
+        {
+          id: "sk_pm1",
+          category: "Product",
+          items: ["Zero-to-One", "PLG Activation", "Usage Pricing", "Enterprise Expansion"],
+        },
+        {
+          id: "sk_pm2",
+          category: "Technical",
+          items: ["SQL", "TypeScript", "API Design", "PostHog", "Stripe Billing"],
+        },
+      ],
+    },
+  },
 ];
 
 export function createEmptyResume(): ResumeData {

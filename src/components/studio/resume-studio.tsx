@@ -101,6 +101,16 @@ export function ResumeStudio() {
   const [stylePopoverOpen, setStylePopoverOpen] = useState(false);
   const [startersOpen, setStartersOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [mobilePane, setMobilePane] = useState<"work" | "preview">("work");
+  const [toast, setToast] = useState<string | null>(null);
+
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2400);
+  }, []);
 
   const [zoomMode, setZoomMode] = useState<"fit" | number>("fit");
   const [fitZoom, setFitZoom] = useState(0.84);
@@ -325,8 +335,9 @@ export function ResumeStudio() {
         setFuture([]);
         return applyResumePatch(prev, patch);
       });
+      showToast("Applied patch to resume");
     },
-    [setActiveResumeData]
+    [setActiveResumeData, showToast]
   );
 
   const handleMeasureHeight = useCallback(
@@ -352,6 +363,7 @@ export function ResumeStudio() {
     };
     setVariants((prev) => [next, ...prev]);
     switchActiveVersion(next.id);
+    showToast(`Forked "${label}" from Master`);
   }
 
   function deleteVariant(id: string) {
@@ -615,7 +627,12 @@ export function ResumeStudio() {
         </div>
       </aside>
 
-      <section className="no-print flex h-full w-full shrink-0 flex-col border-r border-black/[0.06] bg-white md:w-[390px] xl:w-[420px]">
+      <section
+        className={cn(
+          "no-print h-full w-full shrink-0 flex-col border-r border-black/[0.06] bg-white md:w-[390px] xl:w-[420px]",
+          mobilePane === "work" ? "flex" : "hidden lg:flex"
+        )}
+      >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/" className="md:hidden">
@@ -629,7 +646,14 @@ export function ResumeStudio() {
             </span>
           </div>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMobilePane("preview")}
+              className="pressable cursor-pointer rounded-full bg-[#141414] px-2.5 py-1 text-[11px] font-medium text-white lg:hidden"
+            >
+              Preview
+            </button>
             <button
               type="button"
               disabled={past.length === 0}
@@ -713,6 +737,7 @@ export function ResumeStudio() {
                 };
                 setVariants((prev) => [created, ...prev]);
                 switchActiveVersion(created.id);
+                showToast(`Forked JD Variant "${created.name}"`);
               }}
               onRequireApiKey={() => setSettingsOpen(true)}
             />
@@ -734,10 +759,20 @@ export function ResumeStudio() {
 
       <main
         ref={stageRef}
-        className="print-stage thin-scrollbar relative hidden min-h-0 flex-1 flex-col overflow-auto bg-[#f5f5f5] lg:flex"
+        className={cn(
+          "print-stage thin-scrollbar relative min-h-0 flex-1 flex-col overflow-auto bg-[#f5f5f5]",
+          mobilePane === "preview" ? "flex" : "hidden lg:flex"
+        )}
       >
-        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] bg-[#f5f5f5]/90 px-6 backdrop-blur-md">
+        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] bg-[#f5f5f5]/90 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobilePane("work")}
+              className="pressable cursor-pointer rounded-full border border-black/[0.08] bg-white px-2.5 py-1 text-[11px] font-medium text-[#141414] lg:hidden"
+            >
+              ← Edit
+            </button>
             <div className="inline-flex rounded-full border border-black/[0.07] bg-white p-0.5">
               {(
                 [
@@ -1072,6 +1107,13 @@ export function ResumeStudio() {
         html={standaloneHtml}
         filename={`${slug}.html`}
       />
+
+      {toast && (
+        <div className="no-print fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2 text-[12px] font-medium text-white shadow-lg">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]" />
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

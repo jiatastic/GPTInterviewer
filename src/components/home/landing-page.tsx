@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -11,17 +11,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
-import { CraftTemplate } from "@/components/templates/craft-template";
-import { MinimalTemplate } from "@/components/templates/minimal-template";
-import { SwissTemplate } from "@/components/templates/swiss-template";
-import { EditorialTemplate } from "@/components/templates/editorial-template";
-import { AtsXraySheet } from "@/components/templates/ats-xray-sheet";
+import { ScaledResumeFrame } from "@/components/templates/scaled-resume-frame";
 import { STARTER_PRESETS } from "@/lib/sample-resumes";
 import { runTasteLint } from "@/lib/taste-lint";
 import { AccentId, ResumeData, TemplateId } from "@/types/resume";
 import { cn } from "@/lib/utils";
+import { ComparisonResumeStage } from "./comparison-resume-stage";
+import { SelectedPlan, UpgradeModal } from "./upgrade-modal";
 
-type RoleFilter = "all" | "engineering" | "design" | "ml";
+type RoleFilter = "all" | "engineering" | "design" | "ml" | "product";
 
 interface DemoTransform {
   id: string;
@@ -30,8 +28,6 @@ interface DemoTransform {
   question: string;
   answer: string;
   resultBullet: string;
-  roleIndex: number;
-  bulletIndex: number;
 }
 
 const DEMO_TRANSFORMS: DemoTransform[] = [
@@ -39,34 +35,34 @@ const DEMO_TRANSFORMS: DemoTransform[] = [
     id: "checkout",
     label: "Checkout rewrite",
     messyInput: "Worked on improving checkout speed and mobile conversion",
-    question: "What was the bundle size or latency before vs. after, and how much revenue moved?",
-    answer: "Bundle dropped 142KB → 48KB, tax calc 86% faster, mobile conversion +3.8 pts (~$29M GMV).",
+    question:
+      "What changed under the hood, what was the before/after latency, and how much revenue moved?",
+    answer:
+      "Bundle dropped 142KB → 48KB, tax calc 86% faster, mobile conversion +3.8 pts (~$29M GMV).",
     resultBullet:
       "Led the one-click checkout redesign across 18 currencies, cutting bundle size from 142KB to 48KB and lifting mobile conversion +3.8 pts (+$29M GMV).",
-    roleIndex: 1,
-    bulletIndex: 0,
   },
   {
     id: "sync",
     label: "Client sync engine",
     messyInput: "Responsible for making the workspace load faster for teams",
-    question: "What architecture changed, what was the cold load before/after, and how many teams felt it?",
-    answer: "IndexedDB + delta snapshots. Load went 2.4s → 310ms for ~180K weekly active teams.",
+    question:
+      "What architecture replaced it, what was cold load before/after, and how many active teams felt it?",
+    answer:
+      "IndexedDB + delta snapshots. Load went 2.4s → 310ms for ~180K weekly active teams.",
     resultBullet:
       "Re-architected client sync with IndexedDB and delta snapshots, cutting cold workspace load from 2.4s to 310ms across 180K weekly active teams.",
-    roleIndex: 0,
-    bulletIndex: 0,
   },
   {
     id: "ai-diff",
     label: "AI diff workflow",
     messyInput: "Leveraged cutting-edge LLMs to create seamless AI workflows",
-    question: "Forget 'cutting-edge' — did users actually accept suggestions, and what happened to token cost?",
-    answer: "Structured tool calls lifted acceptance 19% → 54% and cut median token spend 41%.",
+    question:
+      "Drop 'cutting-edge' — did users actually accept suggestions, and what happened to token spend?",
+    answer:
+      "Structured tool calls lifted acceptance 19% → 54% and cut median token spend 41%.",
     resultBullet:
       "Built an inline AI diff workflow with structured tool calls, raising suggestion acceptance from 19% to 54% while cutting median token cost by 41%.",
-    roleIndex: 0,
-    bulletIndex: 1,
   },
 ];
 
@@ -139,31 +135,52 @@ const GALLERY_CARDS: GalleryCardItem[] = [
     data: STARTER_PRESETS[2].data,
   },
   {
-    id: "minimal-eng",
+    id: "minimal-pm",
     template: "minimal",
     accent: "slate",
     showSummary: true,
-    category: "engineering",
+    category: "product",
     title: "Minimal",
-    subtitle: "Elena Lin · Read.cv Lineage",
+    subtitle: "Claire Sato · Head of Product",
     tag: "ats 100%",
-    data: STARTER_PRESETS[0].data,
+    data: STARTER_PRESETS[3].data,
   },
 ];
 
 export function LandingPage() {
-  const [heroQuality, setHeroQuality] = useState<"taste" | "slop">("taste");
+  const [splitPercent, setSplitPercent] = useState(38);
   const [heroTemplate, setHeroTemplate] = useState<TemplateId>("craft");
   const [heroAts, setHeroAts] = useState(false);
   const [activeDemoId, setActiveDemoId] = useState<string>("checkout");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [activeSection, setActiveSection] = useState("stage");
+  const [upgradePlan, setUpgradePlan] = useState<SelectedPlan | null>(null);
+
+  useEffect(() => {
+    const sections = ["stage", "gallery", "pricing"]
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.4] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
 
   const activeDemo =
     DEMO_TRANSFORMS.find((d) => d.id === activeDemoId) || DEMO_TRANSFORMS[0];
-
-  const heroResume: ResumeData =
-    heroQuality === "slop" ? SLOP_RESUME : STARTER_PRESETS[0].data;
 
   const heroDesign = {
     template: heroTemplate,
@@ -173,7 +190,12 @@ export function LandingPage() {
     showSummary: heroTemplate === "minimal" || heroTemplate === "editorial",
   };
 
-  const heroLint = runTasteLint(heroResume, heroDesign.showSummary);
+  const slopLint = runTasteLint(SLOP_RESUME, heroDesign.showSummary);
+  const tasteLint = runTasteLint(
+    STARTER_PRESETS[0].data,
+    heroDesign.showSummary
+  );
+  const displayedLint = splitPercent >= 65 ? slopLint : tasteLint;
 
   const visibleGallery =
     roleFilter === "all"
@@ -201,7 +223,7 @@ export function LandingPage() {
                   Index
                 </div>
                 {[
-                  { id: "stage", label: "Interactive Demo" },
+                  { id: "stage", label: "Live Compare" },
                   { id: "gallery", label: "Templates" },
                   { id: "pricing", label: "Pricing" },
                 ].map((item) => {
@@ -234,9 +256,10 @@ export function LandingPage() {
                 {(
                   [
                     { id: "all", label: "All roles", count: "04" },
-                    { id: "engineering", label: "Engineering", count: "02" },
+                    { id: "engineering", label: "Engineering", count: "01" },
                     { id: "design", label: "Design", count: "01" },
                     { id: "ml", label: "AI / ML", count: "01" },
+                    { id: "product", label: "Product", count: "01" },
                   ] as { id: RoleFilter; label: string; count: string }[]
                 ).map((f) => {
                   const selected = roleFilter === f.id;
@@ -357,38 +380,53 @@ export function LandingPage() {
               </div>
 
               <div className="mt-8 overflow-hidden rounded-3xl border border-black/[0.07] bg-[#f6f6f6]">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white/80 px-5 py-3 backdrop-blur-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] bg-white/85 px-5 py-3 backdrop-blur-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="inline-flex rounded-full bg-[#f2f2f2] p-0.5">
                       <button
                         type="button"
                         onClick={() => {
-                          setHeroQuality("slop");
                           setHeroAts(false);
+                          setSplitPercent(100);
                         }}
                         className={cn(
                           "pressable cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium",
-                          heroQuality === "slop"
+                          !heroAts && splitPercent >= 95
                             ? "bg-white text-rose-700 shadow-xs"
                             : "text-black/50 hover:text-[#141414]"
                         )}
                       >
-                        Before · AI Slop
+                        AI Slop
                       </button>
                       <button
                         type="button"
                         onClick={() => {
-                          setHeroQuality("taste");
                           setHeroAts(false);
+                          setSplitPercent(42);
                         }}
                         className={cn(
                           "pressable cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium",
-                          heroQuality === "taste"
+                          !heroAts && splitPercent > 5 && splitPercent < 95
+                            ? "bg-white text-[#141414] shadow-xs"
+                            : "text-black/50 hover:text-[#141414]"
+                        )}
+                      >
+                        Split Drag
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHeroAts(false);
+                          setSplitPercent(0);
+                        }}
+                        className={cn(
+                          "pressable cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium",
+                          !heroAts && splitPercent <= 5
                             ? "bg-[#141414] text-white"
                             : "text-black/50 hover:text-[#141414]"
                         )}
                       >
-                        After · Interviewed
+                        Interviewed
                       </button>
                     </div>
 
@@ -441,12 +479,12 @@ export function LandingPage() {
                       <strong
                         className={cn(
                           "font-semibold",
-                          heroLint.score >= 85
+                          displayedLint.score >= 85
                             ? "text-emerald-700"
                             : "text-rose-600"
                         )}
                       >
-                        {heroLint.score}/100
+                        {displayedLint.score}/100
                       </strong>
                     </span>
                     <span className="text-black/45">
@@ -454,27 +492,27 @@ export function LandingPage() {
                       <strong
                         className={cn(
                           "font-semibold",
-                          heroLint.clicheCount === 0
+                          displayedLint.clicheCount === 0
                             ? "text-emerald-700"
                             : "text-rose-600"
                         )}
                       >
-                        {heroLint.clicheCount}
+                        {displayedLint.clicheCount}
                       </strong>
                     </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[330px_1fr] lg:p-7">
+                <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[320px_1fr] lg:p-7">
                   <div className="flex flex-col justify-between gap-5">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-black/45">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]" />
-                          How the interviewer works
+                          Interview → Patch
                         </span>
                         <span className="font-mono text-[10px] text-black/35">
-                          Click a prompt
+                          Drag paper →
                         </span>
                       </div>
 
@@ -487,8 +525,8 @@ export function LandingPage() {
                               type="button"
                               onClick={() => {
                                 setActiveDemoId(demo.id);
-                                setHeroQuality("taste");
                                 setHeroAts(false);
+                                setSplitPercent(0);
                               }}
                               className={cn(
                                 "pressable cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium",
@@ -552,35 +590,15 @@ export function LandingPage() {
                     </Link>
                   </div>
 
-                  <div className="relative h-[470px] overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_20px_50px_-28px_rgba(0,0,0,0.22)]">
-                    <div
-                      className="origin-top-left transition-opacity duration-200"
-                      style={{
-                        width: "816px",
-                        transform: "scale(0.76)",
-                      }}
-                    >
-                      {heroAts ? (
-                        <AtsXraySheet data={heroResume} design={heroDesign} />
-                      ) : (
-                        <>
-                          {heroTemplate === "craft" && (
-                            <CraftTemplate data={heroResume} design={heroDesign} />
-                          )}
-                          {heroTemplate === "minimal" && (
-                            <MinimalTemplate data={heroResume} design={heroDesign} />
-                          )}
-                          {heroTemplate === "swiss" && (
-                            <SwissTemplate data={heroResume} design={heroDesign} />
-                          )}
-                          {heroTemplate === "editorial" && (
-                            <EditorialTemplate data={heroResume} design={heroDesign} />
-                          )}
-                        </>
-                      )}
-                    </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent" />
-                  </div>
+                  <ComparisonResumeStage
+                    beforeData={SLOP_RESUME}
+                    afterData={STARTER_PRESETS[0].data}
+                    design={heroDesign}
+                    atsMode={heroAts}
+                    splitPercent={splitPercent}
+                    onChangeSplit={setSplitPercent}
+                    height={490}
+                  />
                 </div>
               </div>
             </section>
@@ -592,28 +610,28 @@ export function LandingPage() {
                     Template Gallery
                   </h2>
                   <span className="font-mono text-[11px] text-black/35">
-                    {String(visibleGallery.length).padStart(2, "0")} shown · vector PDF + standalone HTML
+                    {String(visibleGallery.length).padStart(2, "0")} curated · vector PDF + standalone HTML
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 md:hidden">
-                  {(["all", "engineering", "design", "ml"] as RoleFilter[]).map(
-                    (f) => (
-                      <button
-                        key={f}
-                        type="button"
-                        onClick={() => setRoleFilter(f)}
-                        className={cn(
-                          "rounded-full px-2.5 py-1 text-[11px] capitalize",
-                          roleFilter === f
-                            ? "bg-[#141414] text-white"
-                            : "bg-[#f4f4f4] text-black/55"
-                        )}
-                      >
-                        {f}
-                      </button>
-                    )
-                  )}
+                <div className="flex flex-wrap items-center gap-1 md:hidden">
+                  {(
+                    ["all", "engineering", "design", "ml", "product"] as RoleFilter[]
+                  ).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setRoleFilter(f)}
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-[11px] capitalize",
+                        roleFilter === f
+                          ? "bg-[#141414] text-white"
+                          : "bg-[#f4f4f4] text-black/55"
+                      )}
+                    >
+                      {f}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -632,29 +650,12 @@ export function LandingPage() {
                       href={`/studio?template=${card.template}`}
                       className="gallery-card group block rounded-2xl border border-black/[0.06] bg-[#f7f7f7] p-5 pb-4"
                     >
-                      <div className="relative h-[330px] overflow-hidden rounded-xl border border-black/[0.06] bg-white shadow-[0_8px_24px_-14px_rgba(0,0,0,0.12)]">
-                        <div
-                          className="pointer-events-none origin-top-left select-none"
-                          style={{
-                            width: "816px",
-                            transform: "scale(0.56)",
-                          }}
-                        >
-                          {card.template === "craft" && (
-                            <CraftTemplate data={card.data} design={cardDesign} />
-                          )}
-                          {card.template === "minimal" && (
-                            <MinimalTemplate data={card.data} design={cardDesign} />
-                          )}
-                          {card.template === "swiss" && (
-                            <SwissTemplate data={card.data} design={cardDesign} />
-                          )}
-                          {card.template === "editorial" && (
-                            <EditorialTemplate data={card.data} design={cardDesign} />
-                          )}
-                        </div>
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/75 to-transparent" />
-                      </div>
+                      <ScaledResumeFrame
+                        data={card.data}
+                        design={cardDesign}
+                        maxHeight={340}
+                        className="rounded-xl border border-black/[0.06] bg-white shadow-[0_8px_24px_-14px_rgba(0,0,0,0.12)]"
+                      />
 
                       <div className="mt-3.5 flex items-center justify-between gap-3 px-0.5">
                         <div>
@@ -713,7 +714,7 @@ export function LandingPage() {
                   featured
                   summary="Hosted Claude Sonnet & GPT-4.1 Interviewer (no key required), unlimited Master → JD Variants, drag-drop PDF import, 6-sec Recruiter Scan."
                   cta="Get 90-Day Pass"
-                  href="/studio?plan=pass"
+                  onSelect={() => setUpgradePlan("pass")}
                 />
                 <PricingRow
                   name="Pro"
@@ -721,7 +722,7 @@ export function LandingPage() {
                   cadence="/ month"
                   summary="Everything in Pass plus hosted yourname.cv Read.cv-style web profile, cloud sync, and instant 1-click cancel."
                   cta="Start Pro"
-                  href="/studio?plan=pro"
+                  onSelect={() => setUpgradePlan("pro")}
                 />
               </div>
             </section>
@@ -746,6 +747,11 @@ export function LandingPage() {
           </main>
         </div>
       </div>
+
+      <UpgradeModal
+        plan={upgradePlan}
+        onClose={() => setUpgradePlan(null)}
+      />
     </div>
   );
 }
@@ -758,6 +764,7 @@ function PricingRow({
   summary,
   cta,
   href,
+  onSelect,
   featured,
 }: {
   name: string;
@@ -766,9 +773,17 @@ function PricingRow({
   cadence: string;
   summary: string;
   cta: string;
-  href: string;
+  href?: string;
+  onSelect?: () => void;
   featured?: boolean;
 }) {
+  const buttonClass = cn(
+    "pressable inline-flex cursor-pointer items-center justify-center rounded-full px-4 py-2 text-[12.5px] font-medium whitespace-nowrap",
+    featured
+      ? "bg-[#141414] text-white hover:bg-[#2a2a2a]"
+      : "bg-[#f4f4f4] text-[#141414] hover:bg-[#eaeaea]"
+  );
+
   return (
     <div className="grid grid-cols-1 items-center gap-4 py-6 md:grid-cols-[200px_140px_1fr_auto]">
       <div>
@@ -797,17 +812,15 @@ function PricingRow({
         <span>{summary}</span>
       </p>
 
-      <Link
-        href={href}
-        className={cn(
-          "pressable inline-flex items-center justify-center rounded-full px-4 py-2 text-[12.5px] font-medium whitespace-nowrap",
-          featured
-            ? "bg-[#141414] text-white hover:bg-[#2a2a2a]"
-            : "bg-[#f4f4f4] text-[#141414] hover:bg-[#eaeaea]"
-        )}
-      >
-        {cta}
-      </Link>
+      {href ? (
+        <Link href={href} className={buttonClass}>
+          {cta}
+        </Link>
+      ) : (
+        <button type="button" onClick={onSelect} className={buttonClass}>
+          {cta}
+        </button>
+      )}
     </div>
   );
 }
