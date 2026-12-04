@@ -1,0 +1,112 @@
+import { AccentId, DensityId, PaperSize } from "@/types/resume";
+
+export interface AccentPalette {
+  id: AccentId;
+  label: string;
+  swatch: string;
+  ink: string;
+  accent: string;
+  muted: string;
+  rule: string;
+}
+
+export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
+  obsidian: {
+    id: "obsidian",
+    label: "Obsidian",
+    swatch: "#141413",
+    ink: "#141413",
+    accent: "#141413",
+    muted: "#57554f",
+    rule: "#e5e3dc",
+  },
+  slate: {
+    id: "slate",
+    label: "Deep Slate",
+    swatch: "#1e3a5f",
+    ink: "#111827",
+    accent: "#1e3a5f",
+    muted: "#4b5563",
+    rule: "#dde3ea",
+  },
+  forest: {
+    id: "forest",
+    label: "Botanical",
+    swatch: "#1f4736",
+    ink: "#131916",
+    accent: "#1f4736",
+    muted: "#4f5b54",
+    rule: "#dce3de",
+  },
+  burgundy: {
+    id: "burgundy",
+    label: "Oxblood",
+    swatch: "#6b2334",
+    ink: "#191415",
+    accent: "#6b2334",
+    muted: "#5d5053",
+    rule: "#e6dde0",
+  },
+};
+
+export interface DensityTokens {
+  pagePaddingX: string;
+  pagePaddingY: string;
+  sectionGap: string;
+  itemGap: string;
+  bulletGap: string;
+  bodySize: string;
+  bodyLeading: string;
+  metaSize: string;
+}
+
+export const DENSITY_TOKENS: Record<DensityId, DensityTokens> = {
+  compact: {
+    pagePaddingX: "40px",
+    pagePaddingY: "34px",
+    sectionGap: "14px",
+    itemGap: "10px",
+    bulletGap: "3px",
+    bodySize: "12px",
+    bodyLeading: "1.44",
+    metaSize: "11px",
+  },
+  balanced: {
+    pagePaddingX: "48px",
+    pagePaddingY: "42px",
+    sectionGap: "18px",
+    itemGap: "13px",
+    bulletGap: "4px",
+    bodySize: "12.5px",
+    bodyLeading: "1.5",
+    metaSize: "11.5px",
+  },
+  airy: {
+    pagePaddingX: "54px",
+    pagePaddingY: "48px",
+    sectionGap: "24px",
+    itemGap: "16px",
+    bulletGap: "6px",
+    bodySize: "13px",
+    bodyLeading: "1.56",
+    metaSize: "12px",
+  },
+};
+
+export const PAPER_DIMENSIONS: Record<
+  PaperSize,
+  { widthPx: number; heightPx: number; label: string; cssSize: string }
+> = {
+  letter: {
+    widthPx: 816,
+    heightPx: 1056,
+    label: "US Letter",
+    cssSize: "8.5in 11in",
+  },
+  a4: {
+    widthPx: 794,
+    heightPx: 1123,
+    label: "A4",
+    cssSize: "210mm 297mm",
+  },
+};

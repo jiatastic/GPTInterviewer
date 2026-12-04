@@ -1,79 +1,40 @@
+# GPTInterviewer v2 — Interview-First AI Resume Studio
 
+Most AI resume builders fail for two reasons: they turn real work into obvious AI clichés (*"spearheaded cross-functional synergy..."*), and they wrap it in gaudy templates with skill progress bars that hiring managers ignore.
 
-# AI Interviewer - Version 0.1.2
+**GPTInterviewer v2** keeps the core soul of the original project — an AI interviewer — and turns it into an opinionated, editorial-grade resume studio.
 
-Welcome to AI Interviewer! 👏 AI Interviewer is a cutting-edge application powered by generative AI designed to conduct mock interviews. With the ability to analyze your uploaded resume and job descriptions, AI Interviewer generates tailored questions to enhance your interview preparation. You even have the flexibility to customize your own interviewing experience!
+## Why it's actually better
 
-## Table of Contents
+- **Interview-First Extraction**: Instead of staring at empty text boxes, tell the AI Interviewer what you built in plain English or Chinese. It asks sharp follow-up questions to pull out baseline vs. after metrics, scale, and technical tradeoffs — and never fabricates numbers.
+- **One-Click Diff Patches**: Every suggestion from the Interviewer or JD Tailor arrives as an exact `Before → After` patch card you can accept straight onto your live sheet.
+- **Three High-Taste, ATS-Safe Templates**:
+  - **Minimal** — Silicon Valley / Read.cv aesthetic, crisp typographic hierarchy, hairline rules.
+  - **Swiss** — High-density single-page engineering & quant grid with monospace tabular dates.
+  - **Editorial** — Serif display (`Newsreader`) paired with a calm left-rail monograph layout.
+- **Instant Offline Taste Lint**: Real-time deterministic linter that flags AI clichés, weak passive openers (*"Responsible for..."*), missing metrics, 3+ line bloat, and 1-page overflow without needing an API key.
+- **Truthful JD Tailoring & 6-Second Recruiter Scan**: Paste any job description to reframe your real work honestly and see what to cut.
+- **Vector PDF Export (`⌘P`)**: Pure CSS `@media print` output with real selectable text, clickable links, and dynamic US Letter / A4 `@page` sizing.
 
-- [Overview](#overview)
-- [Getting Started](#getting-started)
-- [Features](#features)
-- [Upcoming Updates](#upcoming-updates)
-- [Feedback](#feedback)
-- [Contact](#contact)
-<!-- - [Acknowledgments](#acknowledgments) -->
+## Quick Start
 
-## Overview
+```bash
+npm install
+npm run dev
+```
 
-AI Interviewer aims to revolutionize your interview preparation process. Whether you're seeking to improve your technical skills, communication abilities, or adaptability, this application can assist you. Powered by cutting-edge technology from OpenAI, FAISS, and Langchain, AI Interviewer provides a seamless experience that simulates real interview scenarios.
+Open `http://localhost:3000`.
 
-## Getting Started
+### AI Configuration (Server Env or Browser BYOK)
 
-To begin your AI Interviewer experience, follow these simple steps:
+You can either paste your API key directly in the app (**Add AI Key** in the top bar — stored only in browser `localStorage`), or configure `.env.local`:
 
-1. **Select Interview Type:** Choose from the following interview screens:
-   - **Homepage:** Overview of AI Interviewer.
-   - **Behavioral Screen:** Assess your behavioral skills.
-   - **Professional Screen:** Evaluate your technical skills.
-   - **Resume Screen:** Review your uploaded resume.
-   
-2. **Customize Your Experience:** Tailor your interview by uploading your resume and providing job descriptions.
+```bash
+cp .env.example .env.local
+```
 
-3. **Choose Interaction Style:** Opt for your preferred interaction style, whether it's through chat or voice.
+Supports OpenAI, OpenRouter, DeepSeek, or any OpenAI-compatible base URL.
 
-4. **Start Interviewing:** Begin the interview by introducing yourself and responding to AI-generated questions.
+## Legacy v1 (Streamlit Mock Interviewer)
 
-## Features
-
-- **Personalized Questions:** AI Interviewer generates interview questions customized to your uploaded resume and job descriptions.
-
-- **Multiple Screens:** Access different screens for behavioral, professional, and resume-related interview aspects.
-
-- **Interactive Experience:** Engage in a conversation with the AI interviewer, enhancing the realism of the interview process.
-
-- **Easy Refresh:** Initiate a new interview session simply by refreshing the page.
-
-- **Choice of Interaction:** Select between chat-based or voice-based interaction styles for your interviews.
-
-## Upcoming Updates
-
-We are constantly working to improve AI Interviewer and bring you new features. In the pipeline:
-
-- Enhanced AI capabilities for even more realistic interviews.
-- Expanded question database for a wider range of industries and roles.
-- Improved voice interaction for a seamless experience.
-
-## Feedback
-
-We highly value your feedback! Your insights can help us enhance AI Interviewer. Please take a moment to fill out our [Feedback Form](https://docs.google.com/forms/d/13f4q03bk4lD7sKR7qZ8UM1lQDo6NhRaAKv7uIeXHEaQ/viewform?edit_requested=true).
-
-## Contact
-
-## Contact
-
-- GitHub: [jiatastic](https://github.com/jiatastic)
-
-<!-- ## Acknowledgments
-
-AI Interviewer is powered by a blend of advanced technologies:
-
-- OpenAI: Providing the generative AI capabilities.
-- FAISS: Enhancing search and retrieval capabilities.
-- Langchain: Facilitating natural language interactions.
-
-The application is proudly built with [Streamlit](https://streamlit.io/).
-
----
-
-Remember, AI Interviewer is your partner in preparing for your future interviews. Sharpen your skills, boost your confidence, and seize those career opportunities with confidence! 🚀 -->
+The original Python/Streamlit version of `GPTInterviewer` remains preserved on the `main` branch.
