@@ -398,24 +398,24 @@ export function ResumeStudio() {
   const aiReady = Boolean(aiSettings.apiKey.trim()) || hasServerKey;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white text-[#141414]">
+    <div className="flex h-screen overflow-hidden bg-white text-[#191918]">
       <style>{`@media print { @page { size: ${PAPER_DIMENSIONS[design.paperSize].cssSize}; margin: 0; } }`}</style>
 
-      <aside className="no-print hidden h-full w-[196px] shrink-0 flex-col justify-between border-r border-black/[0.06] bg-white px-4 py-5 md:flex">
+      <aside className="no-print hidden h-full w-[196px] shrink-0 flex-col justify-between border-r border-[#dfdcd9]/70 bg-white px-4 py-5 md:flex">
         <div className="thin-scrollbar space-y-6 overflow-y-auto pr-0.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[#141414]"
+            className="inline-flex items-center gap-2 text-[#000000]"
           >
             <BrandMark size={22} />
-            <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
+            <span className="font-display text-[14px] font-semibold tracking-[-0.02em]">
               GPTInterviewer
             </span>
           </Link>
 
           <nav className="space-y-5">
             <div className="space-y-0.5">
-              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#78736f]">
                 Studio
               </div>
               {(
@@ -440,23 +440,23 @@ export function ResumeStudio() {
                     type="button"
                     onClick={() => setActiveTab(item.id)}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-lg py-1.5 text-left text-[13px] transition-colors",
+                      "flex w-full cursor-pointer items-center justify-between rounded-[6px] py-1.5 text-left text-[13.5px] transition-colors",
                       isActive
-                        ? "font-medium text-[#141414]"
-                        : "text-black/50 hover:text-[#141414]"
+                        ? "font-medium text-[#000000]"
+                        : "text-[#615d59] hover:text-[#000000]"
                     )}
                   >
                     <span className="inline-flex items-center gap-1.5">
                       {item.label}
                       {item.badge && (
-                        <span className="rounded bg-[#ff5a00]/12 px-1.5 py-0.5 font-mono text-[9.5px] text-[#d94c00]">
+                        <span className="rounded-[6px] bg-[#f6f5f4] px-1.5 py-0.5 font-mono text-[10px] text-[#494744]">
                           {item.badge}
                         </span>
                       )}
                     </span>
                     {isActive && (
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]"
+                        className="h-1.5 w-1.5 rounded-full bg-[#191918]"
                         aria-hidden
                       />
                     )}
@@ -467,14 +467,14 @@ export function ResumeStudio() {
 
             <div className="space-y-0.5">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#78736f]">
                   Vault
                 </span>
                 <button
                   type="button"
                   onClick={createManualVariant}
                   title="Fork variant from Master"
-                  className="cursor-pointer rounded p-0.5 text-black/35 hover:bg-black/5 hover:text-[#141414]"
+                  className="cursor-pointer rounded p-0.5 text-[#78736f] hover:bg-[#f6f5f4] hover:text-[#000000]"
                 >
                   <Plus className="h-3 w-3" />
                 </button>
@@ -484,15 +484,15 @@ export function ResumeStudio() {
                 type="button"
                 onClick={() => switchActiveVersion("master")}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px]",
+                  "flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13.5px]",
                   isOnMaster
-                    ? "font-medium text-[#141414]"
-                    : "text-black/50 hover:text-[#141414]"
+                    ? "font-medium text-[#000000]"
+                    : "text-[#615d59] hover:text-[#000000]"
                 )}
               >
                 <span className="truncate">Master Resume</span>
                 {isOnMaster && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#141414]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#191918]" />
                 )}
               </button>
 
@@ -507,22 +507,22 @@ export function ResumeStudio() {
                       type="button"
                       onClick={() => switchActiveVersion(v.id)}
                       className={cn(
-                        "min-w-0 flex-1 cursor-pointer truncate text-left text-[12.5px]",
+                        "min-w-0 flex-1 cursor-pointer truncate text-left text-[13px]",
                         selected
-                          ? "font-medium text-[#141414]"
-                          : "text-black/48 hover:text-[#141414]"
+                          ? "font-medium text-[#000000]"
+                          : "text-[#615d59] hover:text-[#000000]"
                       )}
                     >
                       {v.name}
                     </button>
                     {selected ? (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5a00]" />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#191918]" />
                     ) : (
                       <button
                         type="button"
                         onClick={() => deleteVariant(v.id)}
                         title="Delete variant"
-                        className="cursor-pointer text-black/25 opacity-0 group-hover:opacity-100 hover:text-rose-600"
+                        className="cursor-pointer text-[#a39e98] opacity-0 group-hover:opacity-100 hover:text-[#e32d14]"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -533,36 +533,36 @@ export function ResumeStudio() {
             </div>
 
             <div className="space-y-0.5">
-              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#78736f]">
                 Tools
               </div>
               <button
                 type="button"
                 onClick={() => setImportOpen(true)}
-                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13.5px] text-[#615d59] hover:text-[#000000]"
               >
-                <FileUp className="h-3.5 w-3.5 text-black/40" />
+                <FileUp className="h-3.5 w-3.5 text-[#78736f]" />
                 Import PDF
               </button>
               <button
                 type="button"
                 onClick={() => setWebPreviewOpen(true)}
-                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13.5px] text-[#615d59] hover:text-[#000000]"
               >
-                <Globe className="h-3.5 w-3.5 text-black/40" />
+                <Globe className="h-3.5 w-3.5 text-[#78736f]" />
                 Web Page (.html)
               </button>
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setStartersOpen((o) => !o)}
-                  className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+                  className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13.5px] text-[#615d59] hover:text-[#000000]"
                 >
                   <span>Starters</span>
-                  <ChevronDown className="h-3 w-3 text-black/35" />
+                  <ChevronDown className="h-3 w-3 text-[#78736f]" />
                 </button>
                 {startersOpen && (
-                  <div className="mt-1 space-y-0.5 rounded-xl border border-black/[0.07] bg-[#fafafa] p-1">
+                  <div className="mt-1 space-y-0.5 rounded-[10px] border border-[#dfdcd9] bg-[#f9f9f8] p-1">
                     {STARTER_PRESETS.map((preset) => (
                       <button
                         key={preset.id}
@@ -577,7 +577,7 @@ export function ResumeStudio() {
                           }));
                           setStartersOpen(false);
                         }}
-                        className="block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-[12px] text-[#141414] hover:bg-black/5"
+                        className="block w-full cursor-pointer rounded-[6px] px-2 py-1.5 text-left text-[12px] text-[#191918] hover:bg-[#f6f5f4]"
                       >
                         {preset.label}
                       </button>
@@ -588,7 +588,7 @@ export function ResumeStudio() {
                         commitResume(createEmptyResume());
                         setStartersOpen(false);
                       }}
-                      className="block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-[12px] text-black/50 hover:bg-black/5"
+                      className="block w-full cursor-pointer rounded-[6px] px-2 py-1.5 text-left text-[12px] text-[#615d59] hover:bg-[#f6f5f4]"
                     >
                       Blank canvas
                     </button>
@@ -598,16 +598,16 @@ export function ResumeStudio() {
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+                className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13.5px] text-[#615d59] hover:text-[#000000]"
               >
                 <span className="inline-flex items-center gap-2">
-                  <KeyRound className="h-3.5 w-3.5 text-black/40" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#78736f]" />
                   AI Model
                 </span>
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    aiReady ? "bg-emerald-500" : "bg-[#ff5a00]"
+                    aiReady ? "bg-[#14832b]" : "bg-[#dd5b00]"
                   )}
                 />
               </button>
@@ -619,7 +619,7 @@ export function ResumeStudio() {
           <button
             type="button"
             onClick={triggerPrintPdf}
-            className="pressable flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#141414] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a2a]"
+            className="pressable flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-[#000000] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#31302e]"
           >
             <Printer className="h-3.5 w-3.5" />
             Export PDF
@@ -629,19 +629,19 @@ export function ResumeStudio() {
 
       <section
         className={cn(
-          "no-print h-full w-full shrink-0 flex-col border-r border-black/[0.06] bg-white md:w-[390px] xl:w-[420px]",
+          "no-print h-full w-full shrink-0 flex-col border-r border-[#dfdcd9]/70 bg-white md:w-[390px] xl:w-[420px]",
           mobilePane === "work" ? "flex" : "hidden lg:flex"
         )}
       >
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#dfdcd9]/70 px-4">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/" className="md:hidden">
               <BrandMark size={18} />
             </Link>
-            <span className="truncate text-[13px] font-medium text-[#141414]">
+            <span className="truncate text-[13.5px] font-medium text-[#191918]">
               {activeVariant ? activeVariant.name : "Master Resume"}
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-black/35">
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#78736f]">
               · {activeTab}
             </span>
           </div>
@@ -650,7 +650,7 @@ export function ResumeStudio() {
             <button
               type="button"
               onClick={() => setMobilePane("preview")}
-              className="pressable cursor-pointer rounded-full bg-[#141414] px-2.5 py-1 text-[11px] font-medium text-white lg:hidden"
+              className="pressable cursor-pointer rounded-[8px] bg-[#000000] px-2.5 py-1 text-[11px] font-medium text-white lg:hidden"
             >
               Preview
             </button>
@@ -760,20 +760,20 @@ export function ResumeStudio() {
       <main
         ref={stageRef}
         className={cn(
-          "print-stage thin-scrollbar relative min-h-0 flex-1 flex-col overflow-auto bg-[#f5f5f5]",
+          "print-stage thin-scrollbar relative min-h-0 flex-1 flex-col overflow-auto bg-[#f6f5f4]",
           mobilePane === "preview" ? "flex" : "hidden lg:flex"
         )}
       >
-        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] bg-[#f5f5f5]/90 px-4 backdrop-blur-md lg:px-6">
+        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-[#dfdcd9]/75 bg-[#f6f5f4]/90 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setMobilePane("work")}
-              className="pressable cursor-pointer rounded-full border border-black/[0.08] bg-white px-2.5 py-1 text-[11px] font-medium text-[#141414] lg:hidden"
+              className="pressable cursor-pointer rounded-[8px] border border-[#dfdcd9] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#191918] lg:hidden"
             >
               ← Edit
             </button>
-            <div className="inline-flex rounded-full border border-black/[0.07] bg-white p-0.5">
+            <div className="inline-flex rounded-[8px] border border-[#dfdcd9]/80 bg-white p-0.5">
               {(
                 [
                   { id: "craft", label: "Craft" },
@@ -793,10 +793,10 @@ export function ResumeStudio() {
                       setDesign((d) => ({ ...d, template: tpl.id }));
                     }}
                     className={cn(
-                      "pressable cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium",
+                      "pressable cursor-pointer rounded-[6px] px-3 py-1 text-[12px] font-medium",
                       active
-                        ? "bg-[#141414] text-white"
-                        : "text-black/55 hover:text-[#141414]"
+                        ? "bg-[#000000] text-white"
+                        : "text-[#615d59] hover:text-[#000000]"
                     )}
                   >
                     {tpl.label}
@@ -811,13 +811,13 @@ export function ResumeStudio() {
                 setPreviewMode((m) => (m === "ats" ? "visual" : "ats"))
               }
               className={cn(
-                "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium",
+                "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 py-1 text-[12px] font-medium",
                 previewMode === "ats"
-                  ? "border-[#141414] bg-[#141414] text-white"
-                  : "border-black/[0.07] bg-white text-black/65 hover:text-[#141414]"
+                  ? "border-[#000000] bg-[#000000] text-white"
+                  : "border-[#dfdcd9] bg-white text-[#494744] hover:text-[#000000]"
               )}
             >
-              <ScanText className="h-3 w-3" />
+              <ScanText className="h-3.5 w-3.5" />
               ATS X-Ray
             </button>
 
@@ -829,13 +829,13 @@ export function ResumeStudio() {
                   setExportMenuOpen(false);
                 }}
                 className={cn(
-                  "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium",
+                  "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 py-1 text-[12px] font-medium",
                   stylePopoverOpen
-                    ? "border-[#141414] bg-white text-[#141414]"
-                    : "border-black/[0.07] bg-white text-black/65 hover:text-[#141414]"
+                    ? "border-[#191918] bg-white text-[#000000]"
+                    : "border-[#dfdcd9] bg-white text-[#494744] hover:text-[#000000]"
                 )}
               >
-                <SlidersHorizontal className="h-3 w-3" />
+                <SlidersHorizontal className="h-3.5 w-3.5" />
                 Style
               </button>
 
@@ -962,18 +962,18 @@ export function ResumeStudio() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div
+              <div
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] tabular-nums",
+                "inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 font-mono text-[10.5px] tabular-nums",
                 overflowPx > 6
-                  ? "border-amber-200 bg-amber-50 text-amber-900"
-                  : "border-black/[0.07] bg-white text-black/60"
+                  ? "border-[#ffd786] bg-[#fff5e0] text-[#704b00]"
+                  : "border-[#dfdcd9] bg-white text-[#615d59]"
               )}
             >
               <span
                 className={cn(
                   "h-1.5 w-1.5 rounded-full",
-                  overflowPx > 6 ? "bg-[#ff5a00]" : "bg-emerald-500"
+                  overflowPx > 6 ? "bg-[#dd5b00]" : "bg-[#14832b]"
                 )}
               />
               {overflowPx > 6 ? (
@@ -1003,11 +1003,11 @@ export function ResumeStudio() {
                   setExportMenuOpen((o) => !o);
                   setStylePopoverOpen(false);
                 }}
-                className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1 text-[11.5px] font-medium text-[#141414] hover:border-black/20"
+                className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#dfdcd9] bg-white px-3 py-1 text-[12px] font-medium text-[#191918] hover:border-[#a39e98]"
               >
-                <Download className="h-3 w-3" />
+                <Download className="h-3.5 w-3.5" />
                 Export
-                <ChevronDown className="h-3 w-3 text-black/40" />
+                <ChevronDown className="h-3 w-3 text-[#78736f]" />
               </button>
 
               {exportMenuOpen && (
@@ -1109,8 +1109,8 @@ export function ResumeStudio() {
       />
 
       {toast && (
-        <div className="no-print fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-full bg-[#141414] px-4 py-2 text-[12px] font-medium text-white shadow-lg">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]" />
+        <div className="no-print fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-[8px] bg-[#191918] px-4 py-2 text-[12.5px] font-medium text-white shadow-lg">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#1aae39]" />
           {toast}
         </div>
       )}

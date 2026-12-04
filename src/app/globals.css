@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-display: var(--font-display), var(--font-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-sans), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -8,16 +9,17 @@
 
 :root {
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --bg: oklch(100% 0 0);
-  --surface: oklch(97% 0 0);
-  --surface-hover: oklch(94% 0 0);
-  --ink: oklch(15% 0 0);
-  --ink-secondary: oklch(0% 0 0 / 0.52);
-  --ink-tertiary: oklch(0% 0 0 / 0.3);
-  --border: oklch(0% 0 0 / 0.08);
-  --border-strong: oklch(0% 0 0 / 0.14);
-  --signal: oklch(68% 0.27 48);
-  --signal-hover: oklch(62% 0.26 48);
+  --bg: #ffffff;
+  --gray-100: #f9f9f8;
+  --gray-200: #f6f5f4;
+  --gray-300: #dfdcd9;
+  --gray-400: #a39e98;
+  --gray-500: #78736f;
+  --gray-600: #615d59;
+  --gray-700: #494744;
+  --gray-800: #31302e;
+  --gray-900: #191918;
+  --ink: #000000;
 }
 
 * {
@@ -30,17 +32,22 @@ body {
   margin: 0;
   padding: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--gray-900);
   font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .pressable {
   transition:
-    transform 150ms var(--ease-out-quint),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    opacity 150ms ease;
+    transform 160ms var(--ease-out-quint),
+    background-color 160ms var(--ease-out-quint),
+    border-color 160ms var(--ease-out-quint),
+    color 160ms var(--ease-out-quint),
+    opacity 160ms var(--ease-out-quint);
 }
 
 .pressable:active:not(:disabled) {
@@ -51,21 +58,21 @@ body {
   transition:
     transform 220ms var(--ease-out-quint),
     box-shadow 220ms var(--ease-out-quint),
-    border-color 180ms ease;
+    background-color 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .gallery-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 22px 44px -26px rgba(25, 25, 24, 0.18);
   }
 }
 
 .paper-shadow {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 16px 40px -18px rgba(0, 0, 0, 0.12),
-    0 0 0 1px rgba(0, 0, 0, 0.06);
+    0 1px 2px rgba(25, 25, 24, 0.04),
+    0 18px 44px -20px rgba(25, 25, 24, 0.14),
+    0 0 0 1px rgba(25, 25, 24, 0.06);
 }
 
 .sheet-fade {
@@ -88,12 +95,12 @@ body {
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(25, 25, 24, 0.14);
   border-radius: 999px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(25, 25, 24, 0.26);
 }
 
 @media (prefers-reduced-motion: reduce) {

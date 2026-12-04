@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { DM_Sans, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -22,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GPTInterviewer — Resumes with actual taste",
+  title: "GPTInterviewer — A sharper brain for your resume",
   description:
     "Interview-first AI resume studio with Silicon Valley typography, ATS X-Ray, Master-to-JD variants, and zero AI slop.",
 };
@@ -35,9 +42,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${dmSans.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-white text-[#141414] antialiased selection:bg-[#141414] selection:text-white">
+      <body className="bg-white text-[#191918] antialiased selection:bg-[#191918] selection:text-white">
         {children}
       </body>
     </html>

@@ -7,9 +7,6 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
-  FileUp,
-  GitBranch,
-  MessageSquareText,
   ScanText,
   Sparkles,
 } from "lucide-react";
@@ -193,56 +190,56 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-[#191918]">
       <header className="sticky top-0 z-30 border-b border-[#dfdcd9]/60 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-7">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-[#191918]"
+              className="inline-flex items-center gap-2 text-[#000000]"
             >
-              <BrandMark size={24} />
-              <span className="text-[16px] font-bold tracking-[-0.02em]">
+              <BrandMark size={22} />
+              <span className="font-display text-[15px] font-semibold tracking-[-0.02em]">
                 GPTInterviewer
               </span>
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav className="hidden items-center gap-0.5 md:flex">
               <a
                 href="#how-it-works"
-                className="rounded-[6px] px-3 py-1.5 text-[15px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
+                className="rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
               >
                 Product
               </a>
               <a
                 href="#templates"
-                className="rounded-[6px] px-3 py-1.5 text-[15px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
+                className="rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
               >
                 Templates
               </a>
               <Link
                 href="/studio?mode=ats"
-                className="rounded-[6px] px-3 py-1.5 text-[15px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
+                className="rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
               >
                 ATS X-Ray
               </Link>
               <a
                 href="#pricing"
-                className="rounded-[6px] px-3 py-1.5 text-[15px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
+                className="rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4]"
               >
                 Pricing
               </a>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               href="/studio?import=1"
-              className="hidden rounded-[6px] px-3 py-1.5 text-[15px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4] sm:inline-flex"
+              className="hidden rounded-[6px] px-3 py-1.5 text-[14px] font-medium text-[#191918] transition-colors hover:bg-[#f6f5f4] sm:inline-flex"
             >
               Import PDF
             </Link>
             <Link
               href="/studio"
-              className="pressable inline-flex items-center rounded-[8px] bg-[#0075de] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#005bab]"
+              className="pressable inline-flex h-[34px] items-center rounded-[8px] bg-[#000000] px-3.5 text-[13.5px] font-medium text-white hover:bg-[#31302e]"
             >
               Get started free
             </Link>
@@ -251,87 +248,36 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-[1140px] px-5 pt-16 pb-20 sm:px-8 sm:pt-20">
-          <div className="mx-auto max-w-[780px] text-center">
-            <h1 className="text-[42px] font-bold leading-[1.04] tracking-[-0.035em] text-[#191918] sm:text-[64px] sm:leading-[64px] sm:tracking-[-0.132813rem]">
-              One studio for resumes with actual taste.
+        <section className="mx-auto max-w-[1160px] px-5 pt-16 pb-16 sm:px-8 sm:pt-24">
+          <div className="mx-auto max-w-[820px] text-center">
+            <h1 className="font-display text-[42px] font-medium leading-[1.03] tracking-[-0.04em] text-[#000000] [text-wrap:balance] sm:text-[64px] md:text-[80px]">
+              A sharper brain for your resume.
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[600px] text-[18px] font-medium leading-[28px] tracking-[-0.0078125rem] text-[#615d59] sm:text-[20px]">
-              An AI interviewer pulls real numbers out of your work, strips every cliché, and typesets a 1-page resume that passes ATS at 100%.
+            <p className="mx-auto mt-5 max-w-[540px] text-[18px] font-normal leading-[26px] text-[#615d59]">
+              GPTInterviewer asks the questions hiring managers care about, deletes every cliché, and typesets a 1-page resume that passes ATS.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
               <Link
                 href="/studio"
-                className="pressable inline-flex items-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-3 text-[16px] font-semibold leading-[20px] text-white hover:bg-[#005bab]"
+                className="pressable inline-flex h-[44px] items-center rounded-[8px] bg-[#000000] px-5 text-[15px] font-medium text-white hover:bg-[#31302e]"
               >
                 Build your resume free
               </Link>
               <Link
                 href="/studio?import=1"
-                className="pressable inline-flex items-center gap-2 rounded-[8px] bg-[#e6f3fe] px-5 py-3 text-[16px] font-semibold leading-[20px] text-[#0075de] hover:bg-[#d8ecfd]"
+                className="pressable inline-flex h-[44px] items-center rounded-[8px] bg-[#f6f5f4] px-5 text-[15px] font-medium text-[#000000] hover:bg-[#dfdcd9]"
               >
-                <FileUp className="h-4 w-4" />
                 Drop existing PDF
               </Link>
             </div>
           </div>
 
-          <div className="mt-12 overflow-hidden rounded-[16px] border border-[#dfdcd9] bg-[#f6f5f4] shadow-[0_24px_60px_-28px_rgba(25,25,24,0.16)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfdcd9]/80 bg-white px-5 py-3">
+          <div className="mt-14 rounded-[20px] bg-[#f6f5f4] p-4 sm:p-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-[8px] bg-[#f6f5f4] p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeroAts(false);
-                      setSplitPercent(100);
-                    }}
-                    className={cn(
-                      "pressable cursor-pointer rounded-[6px] px-3 py-1.5 text-[13px] font-medium",
-                      !heroAts && splitPercent >= 95
-                        ? "bg-white text-[#e32d14] shadow-xs"
-                        : "text-[#615d59] hover:text-[#191918]"
-                    )}
-                  >
-                    AI Slop
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeroAts(false);
-                      setSplitPercent(42);
-                    }}
-                    className={cn(
-                      "pressable cursor-pointer rounded-[6px] px-3 py-1.5 text-[13px] font-medium",
-                      !heroAts && splitPercent > 5 && splitPercent < 95
-                        ? "bg-white text-[#191918] shadow-xs"
-                        : "text-[#615d59] hover:text-[#191918]"
-                    )}
-                  >
-                    Split Drag
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHeroAts(false);
-                      setSplitPercent(0);
-                    }}
-                    className={cn(
-                      "pressable cursor-pointer rounded-[6px] px-3 py-1.5 text-[13px] font-medium",
-                      !heroAts && splitPercent <= 5
-                        ? "bg-[#191918] text-white"
-                        : "text-[#615d59] hover:text-[#191918]"
-                    )}
-                  >
-                    Interviewed
-                  </button>
-                </div>
-
-                <span className="hidden h-5 w-px bg-[#dfdcd9] sm:inline-block" />
-
-                <div className="inline-flex rounded-[8px] border border-[#dfdcd9]/80 bg-white p-0.5">
+                <div className="inline-flex rounded-[8px] bg-white/70 p-0.5 ring-1 ring-[#dfdcd9]/60">
                   {(["craft", "minimal", "swiss", "editorial"] as TemplateId[]).map(
                     (tpl) => {
                       const active = !heroAts && heroTemplate === tpl;
@@ -344,10 +290,10 @@ export function LandingPage() {
                             setHeroTemplate(tpl);
                           }}
                           className={cn(
-                            "pressable cursor-pointer rounded-[6px] px-2.5 py-1 text-[13px] font-medium capitalize",
+                            "pressable cursor-pointer rounded-[6px] px-3 py-1 text-[13px] font-medium capitalize",
                             active
-                              ? "bg-[#f6f5f4] font-semibold text-[#191918]"
-                              : "text-[#615d59] hover:text-[#191918]"
+                              ? "bg-white text-[#000000] shadow-xs"
+                              : "text-[#615d59] hover:text-[#000000]"
                           )}
                         >
                           {tpl}
@@ -355,87 +301,125 @@ export function LandingPage() {
                       );
                     }
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setHeroAts((v) => !v)}
+                    className={cn(
+                      "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] px-3 py-1 text-[13px] font-medium",
+                      heroAts
+                        ? "bg-white text-[#000000] shadow-xs"
+                        : "text-[#615d59] hover:text-[#000000]"
+                    )}
+                  >
+                    <ScanText className="h-3.5 w-3.5" />
+                    ATS X-Ray
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setHeroAts((v) => !v)}
-                  className={cn(
-                    "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium",
-                    heroAts
-                      ? "border-[#0075de] bg-[#e6f3fe] text-[#0075de]"
-                      : "border-[#dfdcd9] bg-white text-[#494744] hover:bg-[#f6f5f4]"
-                  )}
-                >
-                  <ScanText className="h-3.5 w-3.5" />
-                  ATS X-Ray
-                </button>
               </div>
 
-              <div className="flex items-center gap-4 text-[13px] font-medium tabular-nums text-[#615d59]">
-                <span>
-                  Taste{" "}
-                  <strong
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex rounded-[8px] bg-white/70 p-0.5 ring-1 ring-[#dfdcd9]/60">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroAts(false);
+                      setSplitPercent(100);
+                    }}
                     className={cn(
-                      "font-semibold",
-                      displayedLint.score >= 85
-                        ? "text-[#14832b]"
-                        : "text-[#e32d14]"
+                      "pressable cursor-pointer rounded-[6px] px-2.5 py-1 text-[12.5px] font-medium",
+                      !heroAts && splitPercent >= 95
+                        ? "bg-white text-[#000000] shadow-xs"
+                        : "text-[#615d59] hover:text-[#000000]"
                     )}
                   >
-                    {displayedLint.score}/100
-                  </strong>
-                </span>
-                <span>
-                  Clichés{" "}
-                  <strong
+                    AI Slop
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroAts(false);
+                      setSplitPercent(40);
+                    }}
                     className={cn(
-                      "font-semibold",
-                      displayedLint.clicheCount === 0
-                        ? "text-[#14832b]"
-                        : "text-[#e32d14]"
+                      "pressable cursor-pointer rounded-[6px] px-2.5 py-1 text-[12.5px] font-medium",
+                      !heroAts && splitPercent > 5 && splitPercent < 95
+                        ? "bg-white text-[#000000] shadow-xs"
+                        : "text-[#615d59] hover:text-[#000000]"
                     )}
                   >
-                    {displayedLint.clicheCount}
-                  </strong>
-                </span>
+                    Split
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroAts(false);
+                      setSplitPercent(0);
+                    }}
+                    className={cn(
+                      "pressable cursor-pointer rounded-[6px] px-2.5 py-1 text-[12.5px] font-medium",
+                      !heroAts && splitPercent <= 5
+                        ? "bg-white text-[#000000] shadow-xs"
+                        : "text-[#615d59] hover:text-[#000000]"
+                    )}
+                  >
+                    Interviewed
+                  </button>
+                </div>
+
+                <div className="hidden items-center gap-3 font-mono text-[11.5px] tabular-nums text-[#615d59] sm:flex">
+                  <span>
+                    Taste{" "}
+                    <strong
+                      className={cn(
+                        "font-semibold",
+                        displayedLint.score >= 85
+                          ? "text-[#14832b]"
+                          : "text-[#e32d14]"
+                      )}
+                    >
+                      {displayedLint.score}/100
+                    </strong>
+                  </span>
+                  <span>
+                    {displayedLint.clicheCount} clichés
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="p-4 sm:p-6">
-              <ComparisonResumeStage
-                beforeData={SLOP_RESUME}
-                afterData={STARTER_PRESETS[0].data}
-                design={heroDesign}
-                atsMode={heroAts}
-                splitPercent={splitPercent}
-                onChangeSplit={setSplitPercent}
-                height={520}
-              />
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] text-[#78736f]">
-                <span>
-                  Drag the handle across the page to compare typical AI word salad against an interviewed resume.
-                </span>
-                <Link
-                  href={`/studio?template=${heroTemplate}`}
-                  className="inline-flex items-center gap-1 font-semibold text-[#0075de] hover:underline"
-                >
-                  Open this template in Studio
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+            <ComparisonResumeStage
+              beforeData={SLOP_RESUME}
+              afterData={STARTER_PRESETS[0].data}
+              design={heroDesign}
+              atsMode={heroAts}
+              splitPercent={splitPercent}
+              onChangeSplit={setSplitPercent}
+              height={540}
+            />
+
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[13px] text-[#78736f]">
+              <span>
+                Drag the line to compare generic AI fluff against an interviewed resume.
+              </span>
+              <Link
+                href={`/studio?template=${heroTemplate}`}
+                className="inline-flex items-center gap-1 font-medium text-[#191918] hover:underline"
+              >
+                Open in Studio
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-y border-[#dfdcd9]/60 py-6 sm:flex-row">
-            <span className="text-[14px] font-medium text-[#78736f]">
-              Crafted for builders interviewing at
+          <div className="mt-16 flex flex-col items-center justify-between gap-4 border-y border-[#dfdcd9]/60 py-6 sm:flex-row">
+            <span className="text-[14px] font-normal text-[#78736f]">
+              Built for candidates interviewing at
             </span>
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
               {TARGET_COMPANIES.map((company) => (
                 <span
                   key={company}
-                  className="text-[16px] font-bold tracking-[-0.02em] text-[#a39e98]"
+                  className="font-display text-[16px] font-medium tracking-[-0.02em] text-[#a39e98]"
                 >
                   {company}
                 </span>
@@ -446,111 +430,103 @@ export function LandingPage() {
 
         <section
           id="how-it-works"
-          className="mx-auto max-w-[1140px] scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1160px] scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
         >
-          <div className="max-w-[700px]">
-            <h2 className="text-[36px] font-bold leading-[1.06] tracking-[-0.03em] text-[#191918] sm:text-[54px] sm:leading-[56px] sm:tracking-[-0.117188rem]">
-              It starts with an interview, not a blank form.
+          <div className="max-w-[680px]">
+            <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.035em] text-[#000000] [text-wrap:balance] md:text-[44px] lg:text-[54px]">
+              It starts with an interview…
             </h2>
-            <p className="mt-4 text-[18px] font-medium leading-[28px] text-[#615d59] sm:text-[20px]">
-              Most people already did the hard work — they just forget the numbers when staring at an empty Word doc.
+            <p className="mt-4 text-[18px] font-normal leading-[26px] text-[#615d59]">
+              Most people already did the hard work — they just forget the numbers when staring at an empty doc.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="rounded-[16px] bg-[#f6f5f4] p-7 sm:p-9 lg:col-span-2">
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#fff5ed] px-2.5 py-1 text-[13px] font-semibold text-[#dd5b00]">
-                    <MessageSquareText className="h-3.5 w-3.5" />
-                    AI Career Interviewer
-                  </span>
-                  <h3 className="mt-4 text-[26px] font-bold leading-[32px] tracking-[-0.039rem] text-[#191918]">
-                    Turn rough notes into undeniable proof.
-                  </h3>
-                  <p className="mt-3 text-[16px] leading-[24px] text-[#615d59]">
-                    Explain what you built in plain English or Chinese. The interviewer asks 1–2 razor-sharp follow-ups and emits one-click diff patches — banning 29 AI clichés and never fabricating metrics.
-                  </p>
+          <div className="mt-10 rounded-[20px] bg-[#f6f5f4] p-7 sm:p-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
+              <div>
+                <h3 className="font-display text-[26px] font-medium leading-[32px] tracking-[-0.025em] text-[#191918]">
+                  Turn rough notes into undeniable proof.
+                </h3>
+                <p className="mt-3 text-[16px] font-normal leading-[24px] text-[#615d59]">
+                  Explain what you built in plain English or Chinese. The interviewer asks 1–2 sharp follow-ups and emits one-click diff patches — banning 29 AI clichés and never fabricating metrics.
+                </p>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {DEMO_TRANSFORMS.map((demo) => {
-                      const active = demo.id === activeDemo.id;
-                      return (
-                        <button
-                          key={demo.id}
-                          type="button"
-                          onClick={() => setActiveDemoId(demo.id)}
-                          className={cn(
-                            "pressable cursor-pointer rounded-[8px] px-3 py-1.5 text-[13px] font-semibold",
-                            active
-                              ? "bg-[#191918] text-white"
-                              : "bg-white text-[#494744] ring-1 ring-[#dfdcd9] hover:text-[#191918]"
-                          )}
-                        >
-                          {demo.label}
-                        </button>
-                      );
-                    })}
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {DEMO_TRANSFORMS.map((demo) => {
+                    const active = demo.id === activeDemo.id;
+                    return (
+                      <button
+                        key={demo.id}
+                        type="button"
+                        onClick={() => setActiveDemoId(demo.id)}
+                        className={cn(
+                          "pressable cursor-pointer rounded-[8px] px-3.5 py-1.5 text-[13.5px] font-medium",
+                          active
+                            ? "bg-[#000000] text-white"
+                            : "bg-white text-[#494744] ring-1 ring-[#dfdcd9] hover:text-[#000000]"
+                        )}
+                      >
+                        {demo.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-[14px] border border-[#dfdcd9] bg-white p-5">
+                <div>
+                  <div className="text-[12px] font-medium text-[#78736f]">
+                    Your rough note
                   </div>
+                  <p className="mt-1 text-[15px] leading-[22px] text-[#615d59]">
+                    “{activeDemo.messyInput}”
+                  </p>
                 </div>
 
-                <div className="space-y-3 rounded-[14px] border border-[#dfdcd9]/90 bg-white p-5 shadow-[0_8px_24px_-16px_rgba(25,25,24,0.12)]">
-                  <div>
-                    <div className="text-[12px] font-semibold text-[#78736f]">
-                      Your rough note
-                    </div>
-                    <p className="mt-1 text-[15px] text-[#615d59]">
-                      “{activeDemo.messyInput}”
-                    </p>
+                <div className="border-t border-[#f6f5f4] pt-3">
+                  <div className="text-[12px] font-medium text-[#191918]">
+                    Interviewer asks
                   </div>
+                  <p className="mt-1 text-[15px] font-medium leading-[22px] text-[#000000]">
+                    {activeDemo.question}
+                  </p>
+                </div>
 
-                  <div className="border-t border-[#f6f5f4] pt-3">
-                    <div className="text-[12px] font-semibold text-[#0075de]">
-                      Interviewer follow-up
-                    </div>
-                    <p className="mt-1 text-[15px] font-medium text-[#191918]">
-                      {activeDemo.question}
-                    </p>
+                <div className="border-t border-[#f6f5f4] pt-3">
+                  <div className="text-[12px] font-medium text-[#78736f]">
+                    You reply
                   </div>
+                  <p className="mt-1 text-[15px] leading-[22px] text-[#31302e]">
+                    “{activeDemo.answer}”
+                  </p>
+                </div>
 
-                  <div className="border-t border-[#f6f5f4] pt-3">
-                    <div className="text-[12px] font-semibold text-[#78736f]">
-                      Your answer
-                    </div>
-                    <p className="mt-1 text-[15px] text-[#31302e]">
-                      “{activeDemo.answer}”
-                    </p>
+                <div className="rounded-[10px] border border-[#dfdcd9] bg-[#f9f9f8] p-3.5">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#14832b]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    1-click resume patch
                   </div>
-
-                  <div className="rounded-[10px] bg-[#f0faf2] p-3.5 ring-1 ring-[#d0f4d8]">
-                    <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#14832b]">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      1-click resume patch
-                    </div>
-                    <p className="mt-1 text-[14.5px] font-semibold leading-[22px] text-[#191918]">
-                      {activeDemo.resultBullet}
-                    </p>
-                  </div>
+                  <p className="mt-1 text-[14.5px] font-medium leading-[22px] text-[#000000]">
+                    {activeDemo.resultBullet}
+                  </p>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div className="flex flex-col justify-between rounded-[16px] bg-[#f6f5f4] p-7 sm:p-9">
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-[20px] bg-[#f6f5f4] p-7 sm:p-9">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f2f9ff] px-2.5 py-1 text-[13px] font-semibold text-[#0075de]">
-                  <ScanText className="h-3.5 w-3.5" />
-                  ATS X-Ray
-                </span>
-                <h3 className="mt-4 text-[26px] font-bold leading-[32px] tracking-[-0.039rem] text-[#191918]">
-                  See what Workday and Greenhouse actually parse.
+                <h3 className="font-display text-[26px] font-medium leading-[32px] tracking-[-0.025em] text-[#191918]">
+                  ATS X-Ray built in.
                 </h3>
-                <p className="mt-2.5 text-[16px] leading-[24px] text-[#615d59]">
-                  Flip one toggle to inspect the exact linear text order and indexed skill tokens. High taste and 100% ATS readability are no longer a tradeoff.
+                <p className="mt-2.5 text-[16px] font-normal leading-[24px] text-[#615d59]">
+                  Flip one toggle to inspect the exact linear text order and indexed tokens extracted by Greenhouse, Lever, and Workday.
                 </p>
               </div>
 
-              <div className="mt-6 space-y-2.5 rounded-[12px] border border-[#dfdcd9]/90 bg-white p-4 font-mono text-[12px]">
-                <div className="flex items-center justify-between border-b border-[#f6f5f4] pb-2.5">
+              <div className="mt-6 space-y-2.5 rounded-[14px] border border-[#dfdcd9] bg-white p-4">
+                <div className="flex items-center justify-between border-b border-[#f6f5f4] pb-2.5 font-mono text-[11.5px]">
                   <span className="text-[#78736f]">LINEAR PARSE CHECK</span>
                   <span className="font-semibold text-[#14832b]">100% PASS</span>
                 </div>
@@ -562,7 +538,7 @@ export function LandingPage() {
                 ].map((line) => (
                   <div
                     key={line}
-                    className="flex items-center gap-2 font-sans text-[13.5px] text-[#31302e]"
+                    className="flex items-center gap-2.5 text-[14px] text-[#31302e]"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14832b]" />
                     <span>{line}</span>
@@ -571,39 +547,32 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[16px] bg-[#f6f5f4] p-7 sm:p-9">
+            <div className="flex flex-col justify-between rounded-[20px] bg-[#f6f5f4] p-7 sm:p-9">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f8f5fc] px-2.5 py-1 text-[13px] font-semibold text-[#7237ae]">
-                  <GitBranch className="h-3.5 w-3.5" />
-                  Master Vault → JD Variants
-                </span>
-                <h3 className="mt-4 text-[26px] font-bold leading-[32px] tracking-[-0.039rem] text-[#191918]">
-                  One Master Resume. Infinite tailored forks.
+                <h3 className="font-display text-[26px] font-medium leading-[32px] tracking-[-0.025em] text-[#191918]">
+                  All your versions, in one place.
                 </h3>
-                <p className="mt-2.5 text-[16px] leading-[24px] text-[#615d59]">
-                  Paste any Job Description to fork a company-specific resume variant with auto-named PDFs — while keeping your Master Resume clean.
+                <p className="mt-2.5 text-[16px] font-normal leading-[24px] text-[#615d59]">
+                  Keep one clean Master Resume. Paste a Job Description to fork named company variants with auto-named PDFs.
                 </p>
               </div>
 
-              <div className="mt-6 space-y-2 rounded-[12px] border border-[#dfdcd9]/90 bg-white p-4">
+              <div className="mt-6 space-y-2 rounded-[14px] border border-[#dfdcd9] bg-white p-4">
                 {[
                   {
                     name: "Master Resume",
                     meta: "Source of truth · all roles",
                     badge: "master",
-                    accent: "bg-[#f6f5f4] text-[#494744]",
                   },
                   {
                     name: "Linear · Staff Frontend",
                     meta: "elena-lin-linear-staff-fe.pdf",
                     badge: "94% fit",
-                    accent: "bg-[#f0faf2] text-[#14832b]",
                   },
                   {
                     name: "Stripe · Core Checkout",
                     meta: "elena-lin-stripe-checkout.pdf",
                     badge: "91% fit",
-                    accent: "bg-[#f2f9ff] text-[#0075de]",
                   },
                 ].map((row) => (
                   <div
@@ -611,19 +580,14 @@ export function LandingPage() {
                     className="flex items-center justify-between gap-3 rounded-[8px] border border-[#f6f5f4] px-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-[14px] font-semibold text-[#191918]">
+                      <div className="truncate text-[14px] font-medium text-[#191918]">
                         {row.name}
                       </div>
                       <div className="truncate font-mono text-[11.5px] text-[#78736f]">
                         {row.meta}
                       </div>
                     </div>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-[6px] px-2 py-0.5 font-mono text-[11px] font-semibold",
-                        row.accent
-                      )}
-                    >
+                    <span className="shrink-0 rounded-[6px] bg-[#f6f5f4] px-2 py-0.5 font-mono text-[11px] font-medium text-[#494744]">
                       {row.badge}
                     </span>
                   </div>
@@ -635,19 +599,19 @@ export function LandingPage() {
 
         <section
           id="templates"
-          className="mx-auto max-w-[1140px] scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1160px] scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
         >
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-[640px]">
-              <h2 className="text-[36px] font-bold leading-[1.06] tracking-[-0.03em] text-[#191918] sm:text-[54px] sm:leading-[56px] sm:tracking-[-0.117188rem]">
+              <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.035em] text-[#000000] [text-wrap:balance] md:text-[44px] lg:text-[54px]">
                 Four templates. Zero skill bars.
               </h2>
-              <p className="mt-4 text-[18px] font-medium leading-[28px] text-[#615d59] sm:text-[20px]">
-                Every template exports as a real vector PDF and a standalone Read.cv-style HTML webpage.
+              <p className="mt-4 text-[18px] font-normal leading-[26px] text-[#615d59]">
+                Every template exports as a crisp vector PDF and a standalone Read.cv-style HTML webpage.
               </p>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1.5 rounded-[10px] bg-[#f6f5f4] p-1">
+            <div className="inline-flex flex-wrap gap-1 rounded-[8px] bg-[#f6f5f4] p-1">
               {(
                 [
                   { id: "all", label: "All" },
@@ -664,10 +628,10 @@ export function LandingPage() {
                     type="button"
                     onClick={() => setRoleFilter(tab.id)}
                     className={cn(
-                      "pressable cursor-pointer rounded-[8px] px-3 py-1.5 text-[14px] font-medium",
+                      "pressable cursor-pointer rounded-[6px] px-3 py-1.5 text-[13.5px] font-medium",
                       active
-                        ? "bg-white font-semibold text-[#191918] shadow-xs"
-                        : "text-[#615d59] hover:text-[#191918]"
+                        ? "bg-white text-[#000000] shadow-xs"
+                        : "text-[#615d59] hover:text-[#000000]"
                     )}
                   >
                     {tab.label}
@@ -690,22 +654,22 @@ export function LandingPage() {
                 <Link
                   key={card.id}
                   href={`/studio?template=${card.template}`}
-                  className="gallery-card group block rounded-[16px] bg-[#f6f5f4] p-6 pb-5"
+                  className="gallery-card group block rounded-[20px] bg-[#f6f5f4] p-6 pb-5"
                 >
                   <ScaledResumeFrame
                     data={card.data}
                     design={cardDesign}
                     maxHeight={350}
-                    className="rounded-[12px] border border-[#dfdcd9]/80 bg-white shadow-[0_8px_24px_-14px_rgba(25,25,24,0.12)]"
+                    className="rounded-[12px] border border-[#dfdcd9] bg-white shadow-[0_8px_24px_-14px_rgba(25,25,24,0.12)]"
                   />
 
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[18px] font-bold tracking-[-0.015em] text-[#191918]">
+                        <span className="font-display text-[18px] font-medium tracking-[-0.02em] text-[#191918]">
                           {card.title}
                         </span>
-                        <span className="rounded-[6px] bg-white px-2 py-0.5 text-[12px] font-semibold text-[#615d59] ring-1 ring-[#dfdcd9]/80">
+                        <span className="rounded-[6px] bg-white px-2 py-0.5 text-[12px] font-medium text-[#615d59] ring-1 ring-[#dfdcd9]">
                           {card.badge}
                         </span>
                       </div>
@@ -714,7 +678,7 @@ export function LandingPage() {
                       </p>
                     </div>
 
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-white text-[#191918] ring-1 ring-[#dfdcd9]/90 transition-colors group-hover:bg-[#0075de] group-hover:text-white group-hover:ring-[#0075de]">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-white text-[#191918] ring-1 ring-[#dfdcd9] transition-colors group-hover:bg-[#000000] group-hover:text-white group-hover:ring-[#000000]">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
@@ -724,29 +688,29 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[900px] px-5 py-12 text-center sm:px-8 sm:py-20">
+        <section className="mx-auto max-w-[820px] px-5 py-14 text-center sm:px-8 sm:py-20">
           <blockquote className="font-serif text-[26px] leading-[1.35] text-[#191918] sm:text-[34px]">
             “Other resume builders let you type for an hour, then lock your PDF behind a $29.95/month trap. We give you unlimited clean PDFs for free — and earn your upgrade with an AI interviewer that never fakes a single metric.”
           </blockquote>
-          <div className="mt-5 text-[14px] font-semibold text-[#78736f]">
+          <div className="mt-5 text-[14px] font-medium text-[#78736f]">
             The GPTInterviewer Taste Constitution
           </div>
         </section>
 
         <section
           id="pricing"
-          className="mx-auto max-w-[1140px] scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1160px] scroll-mt-20 px-5 py-20 sm:px-8 sm:py-28"
         >
           <div className="mx-auto max-w-[660px] text-center">
-            <h2 className="text-[36px] font-bold leading-[1.06] tracking-[-0.03em] text-[#191918] sm:text-[54px] sm:leading-[56px] sm:tracking-[-0.117188rem]">
-              Simple pricing. Zero export traps.
+            <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.035em] text-[#000000] [text-wrap:balance] md:text-[44px] lg:text-[54px]">
+              Free to export. Pay only for hosted AI.
             </h2>
-            <p className="mt-4 text-[18px] font-medium leading-[28px] text-[#615d59] sm:text-[20px]">
-              Export unlimited vector PDFs on Free forever. Pay only when you want hosted AI interviewing and unlimited JD variants.
+            <p className="mt-4 text-[18px] font-normal leading-[26px] text-[#615d59]">
+              Export unlimited vector PDFs on Free forever. Upgrade only when you want hosted interviewing and unlimited JD variants.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <NotionPricingCard
               name="Free"
               price="$0"
@@ -756,7 +720,7 @@ export function LandingPage() {
               href="/studio"
               features={[
                 "All 4 templates (Craft, Minimal, Swiss, Editorial)",
-                "Unlimited vector PDF, Markdown & HTML web exports",
+                "Unlimited vector PDF, Markdown & HTML exports",
                 "Real-time offline Taste Lint & ATS X-Ray",
                 "Bring your own OpenAI / OpenRouter key",
               ]}
@@ -796,24 +760,24 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1140px] px-5 pt-10 pb-24 sm:px-8">
-          <div className="rounded-[20px] bg-[#f6f5f4] px-6 py-16 text-center sm:px-12">
-            <h2 className="mx-auto max-w-[660px] text-[36px] font-bold leading-[1.06] tracking-[-0.03em] text-[#191918] sm:text-[54px] sm:leading-[56px] sm:tracking-[-0.117188rem]">
+        <section className="mx-auto max-w-[1160px] px-5 pt-8 pb-24 sm:px-8">
+          <div className="rounded-[20px] bg-[#f6f5f4] px-6 py-20 text-center sm:px-12">
+            <h2 className="font-display mx-auto max-w-[660px] text-[34px] font-medium leading-[1.05] tracking-[-0.035em] text-[#000000] [text-wrap:balance] md:text-[44px] lg:text-[54px]">
               Build a resume you&apos;re proud to send.
             </h2>
-            <p className="mx-auto mt-4 max-w-[500px] text-[18px] font-medium leading-[28px] text-[#615d59]">
+            <p className="mx-auto mt-4 max-w-[480px] text-[18px] font-normal leading-[26px] text-[#615d59]">
               Drop your old PDF or start fresh with the AI interviewer in under two minutes.
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
               <Link
                 href="/studio"
-                className="pressable inline-flex items-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-3 text-[16px] font-semibold text-white hover:bg-[#005bab]"
+                className="pressable inline-flex h-[44px] items-center rounded-[8px] bg-[#000000] px-5 text-[15px] font-medium text-white hover:bg-[#31302e]"
               >
                 Build your resume free
               </Link>
               <Link
                 href="/studio?import=1"
-                className="pressable inline-flex items-center gap-2 rounded-[8px] bg-white px-5 py-3 text-[16px] font-semibold text-[#191918] ring-1 ring-[#dfdcd9] hover:bg-[#f9f9f8]"
+                className="pressable inline-flex h-[44px] items-center rounded-[8px] bg-white px-5 text-[15px] font-medium text-[#000000] ring-1 ring-[#dfdcd9] hover:bg-[#f9f9f8]"
               >
                 Drop existing PDF
               </Link>
@@ -823,14 +787,14 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-[#dfdcd9]/70 bg-white">
-        <div className="mx-auto grid max-w-[1140px] grid-cols-2 gap-8 px-5 py-14 sm:px-8 md:grid-cols-4">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-2 gap-8 px-5 py-14 sm:px-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-[#191918]"
+              className="inline-flex items-center gap-2 text-[#000000]"
             >
               <BrandMark size={20} />
-              <span className="text-[15px] font-bold tracking-[-0.02em]">
+              <span className="font-display text-[15px] font-semibold tracking-[-0.02em]">
                 GPTInterviewer
               </span>
             </Link>
@@ -840,22 +804,22 @@ export function LandingPage() {
           </div>
 
           <div>
-            <div className="text-[14px] font-semibold text-[#191918]">
+            <div className="text-[14px] font-medium text-[#191918]">
               Product
             </div>
             <ul className="mt-3 space-y-2 text-[14px] text-[#615d59]">
               <li>
-                <Link href="/studio" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio" className="hover:text-[#000000] hover:underline">
                   Resume Studio
                 </Link>
               </li>
               <li>
-                <Link href="/studio?import=1" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?import=1" className="hover:text-[#000000] hover:underline">
                   PDF Import
                 </Link>
               </li>
               <li>
-                <Link href="/studio?mode=ats" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?mode=ats" className="hover:text-[#000000] hover:underline">
                   ATS X-Ray
                 </Link>
               </li>
@@ -863,27 +827,27 @@ export function LandingPage() {
           </div>
 
           <div>
-            <div className="text-[14px] font-semibold text-[#191918]">
+            <div className="text-[14px] font-medium text-[#191918]">
               Templates
             </div>
             <ul className="mt-3 space-y-2 text-[14px] text-[#615d59]">
               <li>
-                <Link href="/studio?template=craft" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?template=craft" className="hover:text-[#000000] hover:underline">
                   Craft (Builder)
                 </Link>
               </li>
               <li>
-                <Link href="/studio?template=minimal" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?template=minimal" className="hover:text-[#000000] hover:underline">
                   Minimal
                 </Link>
               </li>
               <li>
-                <Link href="/studio?template=swiss" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?template=swiss" className="hover:text-[#000000] hover:underline">
                   Swiss Single-Page
                 </Link>
               </li>
               <li>
-                <Link href="/studio?template=editorial" className="hover:text-[#191918] hover:underline">
+                <Link href="/studio?template=editorial" className="hover:text-[#000000] hover:underline">
                   Editorial Serif
                 </Link>
               </li>
@@ -891,12 +855,12 @@ export function LandingPage() {
           </div>
 
           <div>
-            <div className="text-[14px] font-semibold text-[#191918]">
+            <div className="text-[14px] font-medium text-[#191918]">
               Pricing
             </div>
             <ul className="mt-3 space-y-2 text-[14px] text-[#615d59]">
               <li>
-                <a href="#pricing" className="hover:text-[#191918] hover:underline">
+                <a href="#pricing" className="hover:text-[#000000] hover:underline">
                   Free Forever ($0)
                 </a>
               </li>
@@ -904,7 +868,7 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setUpgradePlan("pass")}
-                  className="cursor-pointer hover:text-[#191918] hover:underline"
+                  className="cursor-pointer hover:text-[#000000] hover:underline"
                 >
                   90-Day Pass ($39)
                 </button>
@@ -913,7 +877,7 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setUpgradePlan("pro")}
-                  className="cursor-pointer hover:text-[#191918] hover:underline"
+                  className="cursor-pointer hover:text-[#000000] hover:underline"
                 >
                   Pro ($12/mo)
                 </button>
@@ -955,53 +919,68 @@ function NotionPricingCard({
   featured?: boolean;
 }) {
   const buttonClass = cn(
-    "pressable mt-8 flex w-full cursor-pointer items-center justify-center rounded-[8px] px-4 py-2.5 text-[15px] font-semibold",
+    "pressable mt-8 flex h-[42px] w-full cursor-pointer items-center justify-center rounded-[8px] px-4 text-[14.5px] font-medium",
     featured
-      ? "bg-[#0075de] text-white hover:bg-[#005bab]"
-      : "bg-white text-[#191918] ring-1 ring-[#dfdcd9] hover:bg-[#f9f9f8]"
+      ? "bg-white text-[#000000] hover:bg-[#f6f5f4]"
+      : "bg-[#000000] text-white hover:bg-[#31302e]"
   );
 
   return (
     <div
       className={cn(
-        "flex flex-col justify-between rounded-[16px] p-7",
+        "flex flex-col justify-between rounded-[20px] p-7",
         featured
-          ? "bg-white ring-2 ring-[#0075de] shadow-[0_18px_40px_-22px_rgba(0,117,222,0.28)]"
-          : "bg-[#f6f5f4]"
+          ? "bg-[#191918] text-white shadow-[0_22px_50px_-24px_rgba(25,25,24,0.45)]"
+          : "bg-[#f6f5f4] text-[#191918]"
       )}
     >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[20px] font-bold tracking-[-0.02em] text-[#191918]">
+          <h3 className="font-display text-[20px] font-medium tracking-[-0.02em]">
             {name}
           </h3>
           {badge && (
-            <span className="rounded-[6px] bg-[#e6f3fe] px-2.5 py-0.5 text-[12px] font-semibold text-[#0075de]">
+            <span className="rounded-[6px] bg-white/12 px-2.5 py-0.5 text-[12px] font-medium text-white">
               {badge}
             </span>
           )}
         </div>
 
         <div className="mt-4 flex items-baseline gap-2">
-          <span className="text-[42px] font-bold leading-none tracking-[-0.03em] text-[#191918] tabular-nums">
+          <span className="font-display text-[44px] font-medium leading-none tracking-[-0.04em] tabular-nums">
             {price}
           </span>
-          <span className="text-[14px] font-medium text-[#78736f]">
+          <span
+            className={cn(
+              "text-[14px] font-normal",
+              featured ? "text-white/60" : "text-[#78736f]"
+            )}
+          >
             {cadence}
           </span>
         </div>
 
-        <p className="mt-3 text-[15px] leading-[22px] text-[#615d59]">
+        <p
+          className={cn(
+            "mt-3 text-[15px] leading-[22px]",
+            featured ? "text-white/75" : "text-[#615d59]"
+          )}
+        >
           {description}
         </p>
 
-        <ul className="mt-6 space-y-2.5 text-[14.5px] leading-[20px] text-[#31302e]">
+        <ul
+          className={cn(
+            "mt-6 space-y-2.5 text-[14.5px] leading-[20px]",
+            featured ? "text-white/85" : "text-[#31302e]"
+          )}
+        >
           {features.map((feat) => (
             <li key={feat} className="flex items-start gap-2.5">
               <Check
                 className={cn(
                   "mt-0.5 h-4 w-4 shrink-0",
-                  featured ? "text-[#0075de]" : "text-[#191918]"
+                  featured ? "text-white" : "text-[#191918]"
                 )}
               />
               <span>{feat}</span>

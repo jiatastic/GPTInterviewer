@@ -61,19 +61,19 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-black/[0.08] bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-[16px] border border-[#dfdcd9] bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#e6f3fe] px-2 py-0.5 text-[12px] font-semibold text-[#0075de]">
+            <div className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#f6f5f4] px-2.5 py-0.5 text-[12px] font-medium text-[#191918]">
               {details.name}
             </div>
-            <div className="mt-2.5 flex items-baseline gap-2">
-              <span className="text-[40px] font-bold tracking-[-0.035em] leading-none text-[#191918] tabular-nums">
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="font-display text-[40px] font-medium tracking-[-0.04em] leading-none text-[#000000] tabular-nums">
                 {details.price}
               </span>
-              <span className="text-[13px] font-medium text-[#78736f]">
+              <span className="text-[13px] font-normal text-[#78736f]">
                 {details.cadence}
               </span>
             </div>
@@ -83,20 +83,20 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="cursor-pointer rounded-full p-1.5 text-black/45 hover:bg-black/5 hover:text-[#141414]"
+            className="cursor-pointer rounded-full p-1.5 text-[#78736f] hover:bg-[#f6f5f4] hover:text-[#191918]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 text-[13px] leading-relaxed text-black/58">
+        <p className="mt-3 text-[14px] leading-[22px] text-[#615d59]">
           {details.tagline}
         </p>
 
-        <ul className="mt-5 space-y-2.5 border-y border-[#f6f5f4] py-4 text-[14px] text-[#31302e]">
+        <ul className="mt-5 space-y-2.5 border-y border-[#dfdcd9]/70 py-4 text-[14px] text-[#31302e]">
           {details.highlights.map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0075de]" />
+            <li key={item} className="flex items-start gap-2.5">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#191918]" />
               <span>{item}</span>
             </li>
           ))}
@@ -108,7 +108,7 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
               href={details.stripeEnvUrl}
               target="_blank"
               rel="noreferrer"
-              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#005bab]"
+              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#000000] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#31302e]"
             >
               Continue to Stripe Checkout
               <ArrowRight className="h-4 w-4" />
@@ -117,15 +117,15 @@ export function UpgradeModal({ plan, onClose }: UpgradeModalProps) {
             <Link
               href={`/studio?plan=${plan}`}
               onClick={onClose}
-              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#0075de] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[#005bab]"
+              className="pressable flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#000000] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#31302e]"
             >
               Try full Studio right now (Free + BYOK)
               <ArrowRight className="h-4 w-4" />
             </Link>
           )}
 
-          <div className="flex items-center justify-center gap-1.5 font-mono text-[10.5px] text-black/45">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+          <div className="flex items-center justify-center gap-1.5 font-mono text-[11px] text-[#78736f]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#14832b]" />
             {details.stripeEnvUrl
               ? "Secured by Stripe · 14-day no-questions refund"
               : "Set NEXT_PUBLIC_STRIPE_PASS_URL in .env to enable live checkout"}

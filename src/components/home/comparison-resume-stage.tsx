@@ -26,11 +26,23 @@ export function ComparisonResumeStage({
   atsMode,
   splitPercent,
   onChangeSplit,
-  height = 490,
+  height = 540,
 }: ComparisonResumeStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
   const [scale, setScale] = useState(0.75);
+  const [transitioning, setTransitioning] = useState(false);
+  const prevKeyRef = useRef(`${design.template}:${atsMode}`);
+
+  useEffect(() => {
+    const nextKey = `${design.template}:${atsMode}`;
+    if (prevKeyRef.current !== nextKey) {
+      prevKeyRef.current = nextKey;
+      setTransitioning(true);
+      const timer = setTimeout(() => setTransitioning(false), 160);
+      return () => clearTimeout(timer);
+    }
+  }, [design.template, atsMode]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -93,10 +105,12 @@ export function ComparisonResumeStage({
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
       }}
-      className="relative overflow-hidden rounded-2xl border border-black/[0.07] bg-white shadow-[0_20px_50px_-28px_rgba(0,0,0,0.22)] select-none"
+      className="sheet-fade relative overflow-hidden rounded-[14px] border border-[#dfdcd9] bg-white shadow-[0_18px_44px_-22px_rgba(25,25,24,0.18)] select-none"
       style={{
         height: `${height}px`,
         cursor: atsMode ? "default" : "ew-resize",
+        opacity: transitioning ? 0.78 : 1,
+        filter: transitioning ? "blur(1.5px)" : "none",
       }}
     >
       {atsMode ? (
@@ -116,13 +130,13 @@ export function ComparisonResumeStage({
           </div>
 
           <div
-            className="pointer-events-none absolute inset-0 bg-[#fffafa]"
+            className="pointer-events-none absolute inset-0 bg-[#f9f9f8]"
             style={{
               clipPath: `inset(0 ${100 - splitPercent}% 0 0)`,
             }}
           >
             <div
-              className="origin-top-left opacity-85"
+              className="origin-top-left opacity-80"
               style={{ width: "816px", transform: `scale(${scale})` }}
             >
               {renderResume(beforeData)}
@@ -131,16 +145,16 @@ export function ComparisonResumeStage({
 
           {splitPercent > 3 && splitPercent < 97 && (
             <div
-              className="pointer-events-none absolute top-0 bottom-0 z-10 w-[2px] bg-[#0075de]"
+              className="pointer-events-none absolute top-0 bottom-0 z-10 w-[1.5px] bg-[#191918]"
               style={{ left: `${splitPercent}%` }}
             >
-              <div className="absolute top-1/2 left-1/2 flex h-9 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-white/20 bg-[#0075de] text-white shadow-md">
+              <div className="absolute top-1/2 left-1/2 flex h-9 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-white/15 bg-[#000000] text-white shadow-md">
                 <GripVertical className="h-3.5 w-3.5" />
               </div>
-              <span className="absolute top-3 right-2.5 rounded-[6px] bg-[#e32d14] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 right-2.5 rounded-[6px] bg-[#191918]/85 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white shadow-xs">
                 AI Slop
               </span>
-              <span className="absolute top-3 left-2.5 rounded-[6px] bg-[#191918] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 left-2.5 rounded-[6px] bg-[#000000] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white shadow-xs">
                 Interviewed
               </span>
             </div>
