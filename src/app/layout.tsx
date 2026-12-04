@@ -1,11 +1,33 @@
 import type { Metadata } from "next";
-import { DM_Sans, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import Script from "next/script";
+import {
+  Fragment_Mono,
+  Inter,
+  JetBrains_Mono,
+  Newsreader,
+  Radio_Canada,
+  Radio_Canada_Big,
+} from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const radioCanadaBig = Radio_Canada_Big({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-display",
+  display: "swap",
+});
+
+const radioCanada = Radio_Canada({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ui",
+  display: "swap",
+});
+
+const fragmentMono = Fragment_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-tech",
   display: "swap",
 });
 
@@ -29,9 +51,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GPTInterviewer — A sharper brain for your resume",
+  title: "GPTInterviewer — Resumes with actual taste",
   description:
-    "Interview-first AI resume studio with Silicon Valley typography, ATS X-Ray, Master-to-JD variants, and zero AI slop.",
+    "An interview-first AI resume studio that pulls real metrics out of your work, kills every cliché, and typesets a 1-page resume that passes ATS.",
 };
 
 export default function RootLayout({
@@ -42,9 +64,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      className={`${radioCanadaBig.variable} ${radioCanada.variable} ${fragmentMono.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-white text-[#191918] antialiased selection:bg-[#191918] selection:text-white">
+      <head>
+        {process.env.NODE_ENV === "development" && (
+          <Script
+            src="//unpkg.com/react-grab/dist/index.global.js"
+            crossOrigin="anonymous"
+            strategy="beforeInteractive"
+          />
+        )}
+      </head>
+      <body className="bg-[#fcf5e2] text-[#111318] antialiased selection:bg-[#1d4ed8] selection:text-white">
         {children}
       </body>
     </html>

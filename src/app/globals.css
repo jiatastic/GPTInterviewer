@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-display), var(--font-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-ui), "Radio Canada", ui-sans-serif, system-ui, sans-serif;
+  --font-tech: var(--font-tech), "Fragment Mono", ui-monospace, monospace;
   --font-sans: var(--font-sans), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -9,17 +11,21 @@
 
 :root {
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --bg: #ffffff;
-  --gray-100: #f9f9f8;
-  --gray-200: #f6f5f4;
-  --gray-300: #dfdcd9;
-  --gray-400: #a39e98;
-  --gray-500: #78736f;
-  --gray-600: #615d59;
-  --gray-700: #494744;
-  --gray-800: #31302e;
-  --gray-900: #191918;
-  --ink: #000000;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cream: #fcf5e2;
+  --butter: #f8e9be;
+  --paper: #fdfdfb;
+  --surface: #f4f3ee;
+  --border: #e3e1d8;
+  --ink: #111318;
+  --ink-secondary: #575b66;
+  --cobalt: #1d4ed8;
+  --cobalt-hover: #1e40af;
+  --cobalt-soft: #edf2ff;
+  --forest: #143d1d;
+  --mint: #72d184;
+  --coral: #f42615;
+  --blush: #ffb4af;
 }
 
 * {
@@ -31,14 +37,21 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--gray-900);
-  font-family: var(--font-sans);
+  font-family: var(--font-ui);
   font-variant-numeric: lining-nums;
+  scroll-behavior: smooth;
 }
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-tech {
+  font-family: var(--font-tech);
 }
 
 .pressable {
@@ -51,34 +64,35 @@ body {
 }
 
 .pressable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .gallery-card {
   transition:
-    transform 220ms var(--ease-out-quint),
-    box-shadow 220ms var(--ease-out-quint),
+    transform 240ms var(--ease-out-quint),
+    box-shadow 240ms var(--ease-out-quint),
     background-color 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .gallery-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 22px 44px -26px rgba(25, 25, 24, 0.18);
+    transform: translateY(-6px) rotate(-0.35deg);
+    box-shadow: 0 26px 50px -24px rgba(17, 19, 24, 0.22);
   }
 }
 
 .paper-shadow {
   box-shadow:
-    0 1px 2px rgba(25, 25, 24, 0.04),
-    0 18px 44px -20px rgba(25, 25, 24, 0.14),
-    0 0 0 1px rgba(25, 25, 24, 0.06);
+    0 1px 2px rgba(17, 19, 24, 0.05),
+    0 20px 48px -20px rgba(17, 19, 24, 0.16),
+    0 0 0 1px rgba(17, 19, 24, 0.06);
 }
 
 .sheet-fade {
   transition:
     opacity 180ms var(--ease-out-quint),
-    filter 180ms var(--ease-out-quint);
+    filter 180ms var(--ease-out-quint),
+    transform 200ms var(--ease-out-quint);
 }
 
 .tabular-nums {
@@ -95,12 +109,26 @@ body {
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(25, 25, 24, 0.14);
+  background: rgba(17, 19, 24, 0.14);
   border-radius: 999px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(25, 25, 24, 0.26);
+  background: rgba(17, 19, 24, 0.28);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -108,6 +136,9 @@ body {
   .gallery-card,
   .sheet-fade {
     transition: none;
+  }
+  .animate-float-slow {
+    animation: none;
   }
 }
 

@@ -105,7 +105,7 @@ export function ComparisonResumeStage({
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
       }}
-      className="sheet-fade relative overflow-hidden rounded-[14px] border border-[#dfdcd9] bg-white shadow-[0_18px_44px_-22px_rgba(25,25,24,0.18)] select-none"
+      className="sheet-fade relative overflow-hidden rounded-[18px] border border-[#111318]/10 bg-white shadow-[0_24px_60px_-24px_rgba(17,19,24,0.24)] select-none"
       style={{
         height: `${height}px`,
         cursor: atsMode ? "default" : "ew-resize",
@@ -145,16 +145,16 @@ export function ComparisonResumeStage({
 
           {splitPercent > 3 && splitPercent < 97 && (
             <div
-              className="pointer-events-none absolute top-0 bottom-0 z-10 w-[1.5px] bg-[#191918]"
+              className="pointer-events-none absolute top-0 bottom-0 z-10 w-[2px] bg-[#1d4ed8]"
               style={{ left: `${splitPercent}%` }}
             >
-              <div className="absolute top-1/2 left-1/2 flex h-9 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[8px] border border-white/15 bg-[#000000] text-white shadow-md">
-                <GripVertical className="h-3.5 w-3.5" />
+              <div className="absolute top-1/2 left-1/2 flex h-10 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#1d4ed8] text-white shadow-lg">
+                <GripVertical className="h-4 w-4" />
               </div>
-              <span className="absolute top-3 right-2.5 rounded-[6px] bg-[#191918]/85 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 right-3 rounded-full bg-[#f42615] px-2.5 py-0.5 font-tech text-[10px] uppercase tracking-[0.06em] whitespace-nowrap text-white shadow-sm">
                 AI Slop
               </span>
-              <span className="absolute top-3 left-2.5 rounded-[6px] bg-[#000000] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-white shadow-xs">
+              <span className="absolute top-3 left-3 rounded-full bg-[#1d4ed8] px-2.5 py-0.5 font-tech text-[10px] uppercase tracking-[0.06em] whitespace-nowrap text-white shadow-sm">
                 Interviewed
               </span>
             </div>

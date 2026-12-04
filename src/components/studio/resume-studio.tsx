@@ -398,10 +398,10 @@ export function ResumeStudio() {
   const aiReady = Boolean(aiSettings.apiKey.trim()) || hasServerKey;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white text-[#191918]">
+    <div className="flex h-screen overflow-hidden bg-[#fdfdfb] text-[#111318]">
       <style>{`@media print { @page { size: ${PAPER_DIMENSIONS[design.paperSize].cssSize}; margin: 0; } }`}</style>
 
-      <aside className="no-print hidden h-full w-[196px] shrink-0 flex-col justify-between border-r border-[#dfdcd9]/70 bg-white px-4 py-5 md:flex">
+      <aside className="no-print hidden h-full w-[196px] shrink-0 flex-col justify-between border-r border-[#e3e1d8] bg-[#fdfdfb] px-4 py-5 md:flex">
         <div className="thin-scrollbar space-y-6 overflow-y-auto pr-0.5">
           <Link
             href="/"
@@ -456,7 +456,7 @@ export function ResumeStudio() {
                     </span>
                     {isActive && (
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-[#191918]"
+                        className="h-1.5 w-1.5 rounded-full bg-[#1d4ed8]"
                         aria-hidden
                       />
                     )}
@@ -492,7 +492,7 @@ export function ResumeStudio() {
               >
                 <span className="truncate">Master Resume</span>
                 {isOnMaster && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#191918]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1d4ed8]" />
                 )}
               </button>
 
@@ -516,7 +516,7 @@ export function ResumeStudio() {
                       {v.name}
                     </button>
                     {selected ? (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#191918]" />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1d4ed8]" />
                     ) : (
                       <button
                         type="button"
@@ -619,7 +619,7 @@ export function ResumeStudio() {
           <button
             type="button"
             onClick={triggerPrintPdf}
-            className="pressable flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-[#000000] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#31302e]"
+            className="pressable flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#1d4ed8] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1e40af]"
           >
             <Printer className="h-3.5 w-3.5" />
             Export PDF
@@ -760,11 +760,11 @@ export function ResumeStudio() {
       <main
         ref={stageRef}
         className={cn(
-          "print-stage thin-scrollbar relative min-h-0 flex-1 flex-col overflow-auto bg-[#f6f5f4]",
+          "print-stage thin-scrollbar relative min-h-0 flex-1 flex-col overflow-auto bg-[#f4f3ee]",
           mobilePane === "preview" ? "flex" : "hidden lg:flex"
         )}
       >
-        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-[#dfdcd9]/75 bg-[#f6f5f4]/90 px-4 backdrop-blur-md lg:px-6">
+        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-[#e3e1d8] bg-[#f4f3ee]/90 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -813,7 +813,7 @@ export function ResumeStudio() {
               className={cn(
                 "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 py-1 text-[12px] font-medium",
                 previewMode === "ats"
-                  ? "border-[#000000] bg-[#000000] text-white"
+                  ? "border-[#1d4ed8] bg-[#1d4ed8] text-white"
                   : "border-[#dfdcd9] bg-white text-[#494744] hover:text-[#000000]"
               )}
             >

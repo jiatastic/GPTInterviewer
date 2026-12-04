@@ -13,12 +13,12 @@ export interface AccentPalette {
 export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
   cobalt: {
     id: "cobalt",
-    label: "Tech Blue",
-    swatch: "#0b74de",
-    ink: "#141413",
-    accent: "#0b74de",
-    muted: "#57554f",
-    rule: "#dcdad3",
+    label: "Klein Cobalt",
+    swatch: "#1d4ed8",
+    ink: "#111318",
+    accent: "#1d4ed8",
+    muted: "#575b66",
+    rule: "#e3e1d8",
   },
   obsidian: {
     id: "obsidian",
