@@ -19,12 +19,12 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
         "rounded-lg border p-3 text-[12.5px] transition-colors duration-150",
         applied
           ? "border-emerald-200/80 bg-emerald-50/50"
-          : "border-[#e4e2da] bg-white"
+          : "border-black/[0.08] bg-white"
       )}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[#6c6a63]">
-          <Sparkles className="h-3 w-3 text-[#141413]" />
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.06em] text-black/50">
+          <Sparkles className="h-3 w-3 text-[#141414]" />
           {label}
         </span>
         <button
@@ -35,7 +35,7 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
             "pressable inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11.5px] font-medium",
             applied
               ? "cursor-default bg-emerald-700/10 text-emerald-800"
-              : "cursor-pointer bg-[#141413] text-[#faf9f6] hover:bg-[#2a2a28]"
+              : "cursor-pointer bg-[#141414] text-white hover:bg-[#2a2a2a]"
           )}
         >
           {applied ? (
@@ -59,14 +59,14 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
               {patch.before}
             </p>
           )}
-          <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141413]">
+          <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141414]">
             {patch.after}
           </p>
         </div>
       )}
 
       {patch.type === "add_bullet" && (
-        <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141413]">
+        <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141414]">
           + {patch.after}
         </p>
       )}
@@ -78,14 +78,14 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
               {patch.before}
             </p>
           )}
-          <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141413]">
+          <p className="rounded bg-emerald-50/70 px-2 py-1.5 font-medium text-[#141414]">
             {patch.after}
           </p>
         </div>
       )}
 
       {patch.type === "add_experience" && (
-        <div className="rounded bg-emerald-50/60 px-2.5 py-2 text-[#141413]">
+        <div className="rounded bg-emerald-50/60 px-2.5 py-2 text-[#141414]">
           <div className="font-semibold">
             {patch.item.role} · {patch.item.company}
           </div>
@@ -98,7 +98,7 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
       )}
 
       {patch.type === "add_project" && (
-        <div className="rounded bg-emerald-50/60 px-2.5 py-2 text-[#141413]">
+        <div className="rounded bg-emerald-50/60 px-2.5 py-2 text-[#141414]">
           <div className="font-semibold">
             {patch.item.name}
             {patch.item.subtitle ? ` — ${patch.item.subtitle}` : ""}
@@ -112,7 +112,7 @@ export function PatchCard({ patch, applied, onApply }: PatchCardProps) {
       )}
 
       {patch.reason && (
-        <p className="mt-2 text-[11.5px] leading-snug text-[#6c6a63]">
+        <p className="mt-2 text-[11.5px] leading-snug text-black/50">
           {patch.reason}
         </p>
       )}

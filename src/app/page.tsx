@@ -1,5 +1,5 @@
-import { ResumeStudio } from "@/components/studio/resume-studio";
+import { LandingPage } from "@/components/home/landing-page";
 
 export default function HomePage() {
-  return <ResumeStudio />;
+  return <LandingPage />;
 }

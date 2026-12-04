@@ -22,9 +22,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GPTInterviewer — Interview-First AI Resume Studio",
+  title: "GPTInterviewer — Resumes with actual taste",
   description:
-    "An opinionated, interview-first AI resume builder with editorial typography, real-time taste linting, and zero AI slop.",
+    "Interview-first AI resume studio with Silicon Valley typography, ATS X-Ray, Master-to-JD variants, and zero AI slop.",
 };
 
 export default function RootLayout({
@@ -37,7 +37,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#f5f4f0] text-[#141413] antialiased selection:bg-[#141413] selection:text-[#faf9f6]">
+      <body className="bg-white text-[#141414] antialiased selection:bg-[#141414] selection:text-white">
         {children}
       </body>
     </html>

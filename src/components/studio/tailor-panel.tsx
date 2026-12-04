@@ -124,11 +124,11 @@ export function TailorPanel({
   return (
     <div className="thin-scrollbar flex h-full flex-col overflow-y-auto px-4 py-4">
       <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6c6a63]">
+        <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-black/50">
           <Crosshair className="h-3 w-3" />
           Master Vault → JD Variant
         </div>
-        <p className="text-[12.5px] leading-relaxed text-[#6c6a63]">
+        <p className="text-[12.5px] leading-relaxed text-black/50">
           Paste a Job Description. We tailor strictly from your Master Resume without fabricating skills, then let you fork a named JD Variant while keeping Master untouched.
         </p>
       </div>
@@ -139,13 +139,13 @@ export function TailorPanel({
           value={jd}
           onChange={(e) => setJd(e.target.value)}
           placeholder="Paste the full Job Description here..."
-          className="w-full resize-y rounded-xl border border-[#dcdad2] bg-white p-3 text-[12.5px] leading-relaxed text-[#141413] placeholder:text-[#9a9890] focus:border-[#141413] focus:outline-none"
+          className="w-full resize-y rounded-xl border border-black/[0.1] bg-white p-3 text-[12.5px] leading-relaxed text-[#141414] placeholder:text-black/35 focus:border-[#141413] focus:outline-none"
         />
         <button
           type="button"
           disabled={jd.trim().length < 20 || loading}
           onClick={runTailor}
-          className="pressable inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141413] px-3.5 py-2 text-[12.5px] font-medium text-[#faf9f6] hover:bg-[#2a2a28] disabled:cursor-not-allowed disabled:opacity-40"
+          className="pressable inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {loading ? (
             <>
@@ -169,21 +169,21 @@ export function TailorPanel({
 
       {result && (
         <div className="mt-5 space-y-4 pb-6">
-          <div className="rounded-xl border border-[#e4e2da] bg-white p-3.5">
+          <div className="rounded-xl border border-black/[0.08] bg-white p-3.5">
             <div className="flex items-baseline justify-between">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#6c6a63]">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-black/50">
                 Estimated Fit
               </span>
-              <span className="font-mono text-[22px] font-semibold tabular-nums text-[#141413]">
+              <span className="font-mono text-[22px] font-semibold tabular-nums text-[#141414]">
                 {result.matchScore}
-                <span className="text-[12px] font-normal text-[#8c8a82]">/100</span>
+                <span className="text-[12px] font-normal text-black/40">/100</span>
               </span>
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-[#272624]">
               {result.verdict}
             </p>
 
-            <div className="mt-3 flex items-center gap-2 border-t border-[#efede7] pt-3">
+            <div className="mt-3 flex items-center gap-2 border-t border-black/[0.06] pt-3">
               <input
                 type="text"
                 value={variantName}
@@ -192,7 +192,7 @@ export function TailorPanel({
                   setSavedVariant(false);
                 }}
                 placeholder="Variant name (e.g. Linear · Staff FE)"
-                className="min-w-0 flex-1 rounded-md border border-[#dcdad2] bg-[#faf9f6] px-2.5 py-1.5 text-[12px] text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                className="min-w-0 flex-1 rounded-md border border-black/[0.1] bg-[#fafafa] px-2.5 py-1.5 text-[12px] text-[#141414] focus:border-[#141413] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -216,14 +216,14 @@ export function TailorPanel({
 
           {result.missingKeywords.length > 0 && (
             <div className="space-y-1.5">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6c6a63]">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/50">
                 Missing / Under-emphasized Signal
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {result.missingKeywords.map((kw) => (
                   <span
                     key={kw}
-                    className="rounded-md border border-[#e4e2da] bg-white px-2 py-0.5 font-mono text-[11px] text-[#3a3935]"
+                    className="rounded-md border border-black/[0.08] bg-white px-2 py-0.5 font-mono text-[11px] text-[#3a3935]"
                   >
                     {kw}
                   </span>
@@ -234,13 +234,13 @@ export function TailorPanel({
 
           {result.cutSuggestions.length > 0 && (
             <div className="space-y-1.5">
-              <h3 className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#6c6a63]">
+              <h3 className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-black/50">
                 <Scissors className="h-3 w-3" />
                 Consider Cutting for This Role
               </h3>
               <ul className="space-y-1 text-[12px] text-[#4c4a44]">
                 {result.cutSuggestions.map((item, idx) => (
-                  <li key={idx} className="rounded-md bg-[#f1efe9] px-2.5 py-1.5">
+                  <li key={idx} className="rounded-md bg-[#f4f4f4] px-2.5 py-1.5">
                     — {item}
                   </li>
                 ))}
@@ -251,14 +251,14 @@ export function TailorPanel({
           {result.patches.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6c6a63]">
+                <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/50">
                   Proposed Rewrites ({result.patches.length})
                 </h3>
                 {appliedIds.length < result.patches.length && (
                   <button
                     type="button"
                     onClick={applyAll}
-                    className="pressable cursor-pointer text-[11.5px] font-medium text-[#141413] underline underline-offset-2"
+                    className="pressable cursor-pointer text-[11.5px] font-medium text-[#141414] underline underline-offset-2"
                   >
                     Apply to active
                   </button>

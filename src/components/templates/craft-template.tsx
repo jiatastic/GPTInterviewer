@@ -25,26 +25,26 @@ export function CraftTemplate({ data, design }: TemplateProps) {
         lineHeight: density.bodyLeading,
       }}
     >
-      <header className="grid grid-cols-[1fr_auto] items-start gap-8">
+      <header className="grid grid-cols-[1fr_auto] items-start gap-10">
         <div className="min-w-0">
           <h1
-            className="font-normal tracking-[-0.03em]"
-            style={{ fontSize: "42px", lineHeight: 1.06, color: palette.ink }}
+            className="font-normal tracking-[-0.035em]"
+            style={{ fontSize: "44px", lineHeight: 1.04, color: palette.ink }}
           >
             {basics.fullName || "Your Name"}
           </h1>
 
           {data.education.length > 0 && (
-            <div className="mt-3 space-y-1">
+            <div className="mt-3.5 space-y-1">
               {data.education.map((edu) => (
                 <div
                   key={edu.id}
                   className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
-                  style={{ fontSize: "12px", color: palette.ink }}
+                  style={{ fontSize: "12px", color: "#222222" }}
                 >
                   <GraduationCap
                     className="h-3.5 w-3.5 shrink-0"
-                    style={{ color: "#1d1d1b" }}
+                    style={{ color: "#141414" }}
                   />
                   {edu.degree && <span>{edu.degree},</span>}
                   {edu.url ? (
@@ -77,7 +77,7 @@ export function CraftTemplate({ data, design }: TemplateProps) {
           )}
 
           <div
-            className="mt-2.5 max-w-[380px]"
+            className="mt-3 max-w-[390px]"
             style={{ borderBottom: `1px solid ${palette.rule}` }}
           />
         </div>

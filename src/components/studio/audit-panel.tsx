@@ -88,7 +88,7 @@ export function AuditPanel({
           type="button"
           onClick={runRecruiterScan}
           disabled={loading}
-          className="pressable inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141413] px-3.5 py-2 text-[12.5px] font-medium text-[#faf9f6] hover:bg-[#2a2a28] disabled:opacity-45"
+          className="pressable inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#141414] px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a2a] disabled:opacity-45"
         >
           {loading ? (
             <>
@@ -110,14 +110,14 @@ export function AuditPanel({
       </div>
 
       {review && (
-        <div className="mt-4 space-y-3 rounded-xl border border-[#dcdad2] bg-white p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6c6a63]">
+        <div className="mt-4 space-y-3 rounded-xl border border-black/[0.1] bg-white p-3.5">
+          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/50">
             6-Second Scan Verdict
           </div>
-          <p className="font-serif text-[15px] leading-snug text-[#141413]">
+          <p className="font-serif text-[15px] leading-snug text-[#141414]">
             {review.sixSecondVerdict}
           </p>
-          <div className="grid grid-cols-1 gap-2 border-t border-[#efede7] pt-2.5 text-[12px]">
+          <div className="grid grid-cols-1 gap-2 border-t border-black/[0.06] pt-2.5 text-[12px]">
             <div>
               <span className="font-mono text-[10px] uppercase text-emerald-800">
                 Strongest signal:{" "}
@@ -131,23 +131,23 @@ export function AuditPanel({
               <span className="text-[#272624]">{review.biggestRedFlag}</span>
             </div>
             <div>
-              <span className="font-mono text-[10px] uppercase text-[#6c6a63]">
+              <span className="font-mono text-[10px] uppercase text-black/50">
                 Seniority read:{" "}
               </span>
               <span className="text-[#272624]">{review.seniorityRead}</span>
             </div>
           </div>
           {review.topFixes.length > 0 && (
-            <div className="space-y-1.5 border-t border-[#efede7] pt-2.5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6c6a63]">
+            <div className="space-y-1.5 border-t border-black/[0.06] pt-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-black/50">
                 Highest-leverage fixes
               </div>
               {review.topFixes.map((fix, i) => (
                 <div
                   key={i}
-                  className="rounded-md bg-[#faf9f6] px-2.5 py-2 text-[12px]"
+                  className="rounded-md bg-[#fafafa] px-2.5 py-2 text-[12px]"
                 >
-                  <div className="font-medium text-[#141413]">{fix.title}</div>
+                  <div className="font-medium text-[#141414]">{fix.title}</div>
                   <p className="mt-0.5 text-[#5c5a54]">{fix.detail}</p>
                 </div>
               ))}
@@ -158,10 +158,10 @@ export function AuditPanel({
 
       <div className="mt-5 space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6c6a63]">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/50">
             Live Taste Lint ({report.issues.length})
           </h3>
-          <span className="font-mono text-[10px] text-[#8c8a82]">
+          <span className="font-mono text-[10px] text-black/40">
             Instant · works offline
           </span>
         </div>
@@ -203,8 +203,8 @@ function MetricTile({
   tone: "good" | "warn" | "bad";
 }) {
   return (
-    <div className="rounded-xl border border-[#e6e4dd] bg-white p-2.5">
-      <div className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#7a7870]">
+    <div className="rounded-xl border border-black/[0.07] bg-white p-2.5">
+      <div className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-black/45">
         {label}
       </div>
       <div className="mt-1 flex items-baseline gap-1">
@@ -218,7 +218,7 @@ function MetricTile({
         >
           {value}
         </span>
-        <span className="font-mono text-[10px] text-[#8c8a82]">{sub}</span>
+        <span className="font-mono text-[10px] text-black/40">{sub}</span>
       </div>
     </div>
   );
@@ -232,15 +232,15 @@ function IssueRow({
   onFix: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-[#e6e4dd] bg-white p-3">
+    <div className="rounded-lg border border-black/[0.07] bg-white p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[#6c6a63]">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-black/50">
           <AlertCircle
             className={cn(
               "h-3 w-3",
               issue.severity === "high" && "text-rose-600",
               issue.severity === "medium" && "text-amber-600",
-              issue.severity === "low" && "text-[#8c8a82]"
+              issue.severity === "low" && "text-black/40"
             )}
           />
           {issue.location}
@@ -250,7 +250,7 @@ function IssueRow({
             "rounded px-1.5 py-0.5 font-mono text-[9.5px] uppercase",
             issue.severity === "high" && "bg-rose-50 text-rose-800",
             issue.severity === "medium" && "bg-amber-50 text-amber-800",
-            issue.severity === "low" && "bg-[#f1efe9] text-[#5c5a54]"
+            issue.severity === "low" && "bg-[#f4f4f4] text-[#5c5a54]"
           )}
         >
           {issue.category}
@@ -260,7 +260,7 @@ function IssueRow({
         {issue.message}
       </p>
       {issue.excerpt && (
-        <p className="mt-1.5 line-clamp-2 rounded bg-[#faf9f6] px-2 py-1 text-[11.5px] text-[#6c6a63]">
+        <p className="mt-1.5 line-clamp-2 rounded bg-[#fafafa] px-2 py-1 text-[11.5px] text-black/50">
           “{issue.excerpt}”
         </p>
       )}
@@ -268,7 +268,7 @@ function IssueRow({
         <button
           type="button"
           onClick={onFix}
-          className="pressable mt-2 inline-flex cursor-pointer items-center gap-1 text-[11.5px] font-medium text-[#141413] hover:underline"
+          className="pressable mt-2 inline-flex cursor-pointer items-center gap-1 text-[11.5px] font-medium text-[#141414] hover:underline"
         >
           Interview to fix
           <ArrowRight className="h-3 w-3" />

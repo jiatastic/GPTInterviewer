@@ -1,25 +1,22 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Check,
   ChevronDown,
-  Crosshair,
   Download,
   FileCode2,
   FileJson,
   FileText,
-  GitBranch,
+  FileUp,
   Globe,
   KeyRound,
-  Layers,
-  MessageSquareText,
-  PencilLine,
   Plus,
   Printer,
   Redo2,
   ScanText,
-  ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -49,6 +46,7 @@ import {
 import { buildStandaloneWebResumeHtml } from "@/lib/web-resume-html";
 import { runTasteLint } from "@/lib/taste-lint";
 import { cn, createId } from "@/lib/utils";
+import { BrandMark } from "@/components/brand-mark";
 import {
   ACCENT_PALETTES,
   PAPER_DIMENSIONS,
@@ -74,7 +72,11 @@ const DEFAULT_AI_SETTINGS: AiSettings = {
   model: "gpt-4.1-mini",
 };
 
+const VALID_TEMPLATES: TemplateId[] = ["craft", "minimal", "swiss", "editorial"];
+
 export function ResumeStudio() {
+  const searchParams = useSearchParams();
+
   const [masterResume, setMasterResume] = useState<ResumeData>(
     STARTER_PRESETS[0].data
   );
@@ -96,16 +98,16 @@ export function ResumeStudio() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [webPreviewOpen, setWebPreviewOpen] = useState(false);
-  const [vaultMenuOpen, setVaultMenuOpen] = useState(false);
-  const [presetMenuOpen, setPresetMenuOpen] = useState(false);
+  const [stylePopoverOpen, setStylePopoverOpen] = useState(false);
+  const [startersOpen, setStartersOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
   const [zoomMode, setZoomMode] = useState<"fit" | number>("fit");
-  const [fitZoom, setFitZoom] = useState(0.82);
+  const [fitZoom, setFitZoom] = useState(0.84);
   const [measuredHeight, setMeasuredHeight] = useState<{
     height: number;
     pageHeight: number;
-  }>({ height: 920, pageHeight: 1056 });
+  }>({ height: 900, pageHeight: 1056 });
 
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -142,6 +144,22 @@ export function ResumeStudio() {
     } catch {
       // ignore corrupted storage
     }
+
+    const tplParam = searchParams.get("template") as TemplateId | null;
+    if (tplParam && VALID_TEMPLATES.includes(tplParam)) {
+      setDesign((d) => ({
+        ...d,
+        template: tplParam,
+        accent: tplParam === "craft" ? "cobalt" : d.accent,
+      }));
+    }
+    if (searchParams.get("import") === "1") {
+      setImportOpen(true);
+    }
+    if (searchParams.get("mode") === "ats") {
+      setPreviewMode("ats");
+    }
+
     setHydrated(true);
 
     fetch("/api/ai/status")
@@ -150,7 +168,7 @@ export function ResumeStudio() {
         if (data?.hasServerKey) setHasServerKey(true);
       })
       .catch(() => {});
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -182,8 +200,8 @@ export function ResumeStudio() {
     if (!el) return;
     const dims = PAPER_DIMENSIONS[design.paperSize];
     const updateZoom = () => {
-      const available = el.clientWidth - 64;
-      const computed = Math.max(0.45, Math.min(1.0, available / dims.widthPx));
+      const available = el.clientWidth - 72;
+      const computed = Math.max(0.48, Math.min(1.0, available / dims.widthPx));
       setFitZoom(Number(computed.toFixed(3)));
     };
     updateZoom();
@@ -283,7 +301,11 @@ export function ResumeStudio() {
         return;
       }
 
-      if (!isEditingText && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+      if (
+        !isEditingText &&
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "z"
+      ) {
         e.preventDefault();
         if (e.shiftKey) {
           handleRedo();
@@ -318,7 +340,6 @@ export function ResumeStudio() {
     setActiveId(nextId);
     setPast([]);
     setFuture([]);
-    setVaultMenuOpen(false);
   }
 
   function createManualVariant() {
@@ -354,7 +375,10 @@ export function ResumeStudio() {
     (i) => i.severity === "high" || i.severity === "medium"
   ).length;
 
-  const overflowPx = Math.max(0, measuredHeight.height - measuredHeight.pageHeight);
+  const overflowPx = Math.max(
+    0,
+    measuredHeight.height - measuredHeight.pageHeight
+  );
   const fillPercent = Math.round(
     (measuredHeight.height / measuredHeight.pageHeight) * 100
   );
@@ -362,209 +386,256 @@ export function ResumeStudio() {
   const aiReady = Boolean(aiSettings.apiKey.trim()) || hasServerKey;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#f3f2ee] text-[#141413]">
+    <div className="flex h-screen overflow-hidden bg-white text-[#141414]">
       <style>{`@media print { @page { size: ${PAPER_DIMENSIONS[design.paperSize].cssSize}; margin: 0; } }`}</style>
 
-      <header className="no-print flex h-12 shrink-0 items-center justify-between border-b border-[#e4e2da] bg-[#faf9f6] px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-baseline gap-2">
-            <span className="font-serif text-[17px] tracking-[-0.02em] text-[#141413]">
+      <aside className="no-print hidden h-full w-[196px] shrink-0 flex-col justify-between border-r border-black/[0.06] bg-white px-4 py-5 md:flex">
+        <div className="thin-scrollbar space-y-6 overflow-y-auto pr-0.5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-[#141414]"
+          >
+            <BrandMark size={22} />
+            <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
               GPTInterviewer
             </span>
-          </div>
+          </Link>
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setVaultMenuOpen((o) => !o);
-                setPresetMenuOpen(false);
-                setExportMenuOpen(false);
-              }}
-              className={cn(
-                "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px] font-medium",
-                isOnMaster
-                  ? "border-[#e4e2da] bg-white text-[#141413] hover:border-[#c8c5ba]"
-                  : "border-[#0b74de]/35 bg-[#0b74de]/8 text-[#0b5eb3]"
-              )}
-            >
-              {isOnMaster ? (
-                <Layers className="h-3.5 w-3.5 text-[#6c6a63]" />
-              ) : (
-                <GitBranch className="h-3.5 w-3.5 text-[#0b74de]" />
-              )}
-              <span className="max-w-[160px] truncate">
-                {activeVariant ? activeVariant.name : "Master Resume"}
-              </span>
-              {variants.length > 0 && (
-                <span className="rounded bg-black/6 px-1 font-mono text-[10px]">
-                  {variants.length + 1}
+          <nav className="space-y-5">
+            <div className="space-y-0.5">
+              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+                Studio
+              </div>
+              {(
+                [
+                  { id: "interview", label: "Interview" },
+                  { id: "edit", label: "Editor" },
+                  { id: "tailor", label: "Tailor JD" },
+                  {
+                    id: "taste",
+                    label: "Taste Lint",
+                    badge:
+                      highOrMediumIssues > 0
+                        ? String(highOrMediumIssues)
+                        : undefined,
+                  },
+                ] as { id: StudioTab; label: string; badge?: string }[]
+              ).map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center justify-between rounded-lg py-1.5 text-left text-[13px] transition-colors",
+                      isActive
+                        ? "font-medium text-[#141414]"
+                        : "text-black/50 hover:text-[#141414]"
+                    )}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      {item.label}
+                      {item.badge && (
+                        <span className="rounded bg-[#ff5a00]/12 px-1.5 py-0.5 font-mono text-[9.5px] text-[#d94c00]">
+                          {item.badge}
+                        </span>
+                      )}
+                    </span>
+                    {isActive && (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[#ff5a00]"
+                        aria-hidden
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-0.5">
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+                  Vault
                 </span>
-              )}
-              <ChevronDown className="h-3 w-3 opacity-60" />
-            </button>
-
-            {vaultMenuOpen && (
-              <div className="absolute top-full left-0 z-30 mt-1.5 w-72 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
-                <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
-                  Master Vault & JD Variants
-                </div>
-                <button
-                  type="button"
-                  onClick={() => switchActiveVersion("master")}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left hover:bg-[#f5f4f0]",
-                    isOnMaster && "bg-[#f5f4f0]"
-                  )}
-                >
-                  <div>
-                    <div className="text-[12.5px] font-medium text-[#141413]">
-                      Master Resume
-                    </div>
-                    <div className="text-[11px] text-[#7a7870]">
-                      Source of truth · all roles & proof
-                    </div>
-                  </div>
-                  {isOnMaster && <Check className="h-3.5 w-3.5 text-[#141413]" />}
-                </button>
-
-                {variants.length > 0 && (
-                  <>
-                    <div className="my-1 h-px bg-[#efede7]" />
-                    <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
-                      Tailored Variants ({variants.length})
-                    </div>
-                    <div className="max-h-56 space-y-0.5 overflow-y-auto">
-                      {variants.map((v) => {
-                        const selected = activeId === v.id;
-                        return (
-                          <div
-                            key={v.id}
-                            className={cn(
-                              "group flex items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-[#f5f4f0]",
-                              selected && "bg-[#f5f4f0]"
-                            )}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => switchActiveVersion(v.id)}
-                              className="min-w-0 flex-1 cursor-pointer text-left"
-                            >
-                              <div className="flex items-center gap-1.5">
-                                <span className="truncate text-[12px] font-medium text-[#141413]">
-                                  {v.name}
-                                </span>
-                                {v.matchScore !== undefined && (
-                                  <span className="rounded bg-emerald-50 px-1 font-mono text-[9.5px] text-emerald-800">
-                                    {v.matchScore}%
-                                  </span>
-                                )}
-                              </div>
-                              <div className="font-mono text-[10px] text-[#8c8a82]">
-                                {new Date(v.createdAt).toLocaleDateString()}
-                              </div>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteVariant(v.id)}
-                              title="Delete variant"
-                              className="cursor-pointer rounded p-1 text-[#9a9890] opacity-0 group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-700"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-
-                <div className="my-1 h-px bg-[#efede7]" />
                 <button
                   type="button"
                   onClick={createManualVariant}
-                  className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#141413] hover:bg-[#f5f4f0]"
+                  title="Fork variant from Master"
+                  className="cursor-pointer rounded p-0.5 text-black/35 hover:bg-black/5 hover:text-[#141414]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  Fork blank variant from Master
+                  <Plus className="h-3 w-3" />
                 </button>
               </div>
-            )}
-          </div>
 
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setPresetMenuOpen((o) => !o);
-                setVaultMenuOpen(false);
-                setExportMenuOpen(false);
-              }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#e4e2da] bg-white px-2.5 py-1 text-[12px] text-[#3a3935] hover:border-[#c8c5ba]"
-            >
-              Import / Starters
-              <ChevronDown className="h-3 w-3 text-[#7a7870]" />
-            </button>
-            {presetMenuOpen && (
-              <div className="absolute top-full left-0 z-30 mt-1.5 w-64 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPresetMenuOpen(false);
-                    setImportOpen(true);
-                  }}
-                  className="block w-full cursor-pointer rounded-lg bg-[#f5f4f0] px-2.5 py-2 text-left text-[12px] font-medium text-[#141413] hover:bg-[#eceae2]"
-                >
-                  Drop PDF resume / Paste LinkedIn...
-                </button>
-                <div className="my-1.5 h-px bg-[#efede7]" />
-                <div className="px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8c8a82]">
-                  Curated Starters
-                </div>
-                {STARTER_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      commitResume(preset.data);
-                      setDesign((d) => ({
-                        ...d,
-                        template: preset.defaultTemplate,
-                        accent: preset.defaultAccent,
-                        showSummary: preset.defaultShowSummary,
-                      }));
-                      setPresetMenuOpen(false);
-                    }}
-                    className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left hover:bg-[#f5f4f0]"
+              <button
+                type="button"
+                onClick={() => switchActiveVersion("master")}
+                className={cn(
+                  "flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px]",
+                  isOnMaster
+                    ? "font-medium text-[#141414]"
+                    : "text-black/50 hover:text-[#141414]"
+                )}
+              >
+                <span className="truncate">Master Resume</span>
+                {isOnMaster && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#141414]" />
+                )}
+              </button>
+
+              {variants.map((v) => {
+                const selected = activeId === v.id;
+                return (
+                  <div
+                    key={v.id}
+                    className="group flex items-center justify-between gap-1 py-1"
                   >
-                    <div className="text-[12.5px] font-medium text-[#141413]">
-                      {preset.label}
-                    </div>
-                    <div className="text-[11px] text-[#7a7870]">{preset.role}</div>
-                  </button>
-                ))}
-                <div className="my-1 h-px bg-[#efede7]" />
+                    <button
+                      type="button"
+                      onClick={() => switchActiveVersion(v.id)}
+                      className={cn(
+                        "min-w-0 flex-1 cursor-pointer truncate text-left text-[12.5px]",
+                        selected
+                          ? "font-medium text-[#141414]"
+                          : "text-black/48 hover:text-[#141414]"
+                      )}
+                    >
+                      {v.name}
+                    </button>
+                    {selected ? (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5a00]" />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => deleteVariant(v.id)}
+                        title="Delete variant"
+                        className="cursor-pointer text-black/25 opacity-0 group-hover:opacity-100 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="space-y-0.5">
+              <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-black/35">
+                Tools
+              </div>
+              <button
+                type="button"
+                onClick={() => setImportOpen(true)}
+                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+              >
+                <FileUp className="h-3.5 w-3.5 text-black/40" />
+                Import PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setWebPreviewOpen(true)}
+                className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+              >
+                <Globe className="h-3.5 w-3.5 text-black/40" />
+                Web Page (.html)
+              </button>
+              <div className="relative">
                 <button
                   type="button"
-                  onClick={() => {
-                    commitResume(createEmptyResume());
-                    setPresetMenuOpen(false);
-                  }}
-                  className="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#6c6a63] hover:bg-[#f5f4f0]"
+                  onClick={() => setStartersOpen((o) => !o)}
+                  className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
                 >
-                  Start from blank canvas
+                  <span>Starters</span>
+                  <ChevronDown className="h-3 w-3 text-black/35" />
                 </button>
+                {startersOpen && (
+                  <div className="mt-1 space-y-0.5 rounded-xl border border-black/[0.07] bg-[#fafafa] p-1">
+                    {STARTER_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          commitResume(preset.data);
+                          setDesign((d) => ({
+                            ...d,
+                            template: preset.defaultTemplate,
+                            accent: preset.defaultAccent,
+                            showSummary: preset.defaultShowSummary,
+                          }));
+                          setStartersOpen(false);
+                        }}
+                        className="block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-[12px] text-[#141414] hover:bg-black/5"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        commitResume(createEmptyResume());
+                        setStartersOpen(false);
+                      }}
+                      className="block w-full cursor-pointer rounded-lg px-2 py-1.5 text-left text-[12px] text-black/50 hover:bg-black/5"
+                    >
+                      Blank canvas
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className="flex w-full cursor-pointer items-center justify-between py-1.5 text-left text-[13px] text-black/55 hover:text-[#141414]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <KeyRound className="h-3.5 w-3.5 text-black/40" />
+                  AI Model
+                </span>
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    aiReady ? "bg-emerald-500" : "bg-[#ff5a00]"
+                  )}
+                />
+              </button>
+            </div>
+          </nav>
+        </div>
+
+        <div className="pt-4">
+          <button
+            type="button"
+            onClick={triggerPrintPdf}
+            className="pressable flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#141414] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a2a]"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Export PDF
+          </button>
+        </div>
+      </aside>
+
+      <section className="no-print flex h-full w-full shrink-0 flex-col border-r border-black/[0.06] bg-white md:w-[390px] xl:w-[420px]">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/" className="md:hidden">
+              <BrandMark size={18} />
+            </Link>
+            <span className="truncate text-[13px] font-medium text-[#141414]">
+              {activeVariant ? activeVariant.name : "Master Resume"}
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-black/35">
+              · {activeTab}
+            </span>
           </div>
 
-          <div className="hidden items-center gap-0.5 border-l border-[#e6e4dd] pl-2 sm:flex">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               disabled={past.length === 0}
               onClick={handleUndo}
               title="Undo (⌘Z)"
-              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#5c5a54] hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30"
+              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-black/45 hover:bg-black/5 hover:text-[#141414] disabled:cursor-not-allowed disabled:opacity-25"
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>
@@ -573,254 +644,112 @@ export function ResumeStudio() {
               disabled={future.length === 0}
               onClick={handleRedo}
               title="Redo (⌘⇧Z)"
-              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#5c5a54] hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30"
+              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-black/45 hover:bg-black/5 hover:text-[#141414] disabled:cursor-not-allowed disabled:opacity-25"
             >
               <Redo2 className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              "hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] tabular-nums xl:inline-flex",
-              overflowPx > 6
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-emerald-200/80 bg-emerald-50/70 text-emerald-900"
-            )}
-          >
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                overflowPx > 6 ? "bg-amber-600" : "bg-emerald-600"
-              )}
-            />
-            {overflowPx > 6 ? (
-              <>
-                <span>Overflow +{overflowPx}px</span>
-                {design.density !== "compact" && (
-                  <button
-                    type="button"
-                    onClick={() => setDesign((d) => ({ ...d, density: "compact" }))}
-                    className="ml-1 cursor-pointer underline underline-offset-2"
-                  >
-                    Fit
-                  </button>
+        <div className="grid grid-cols-4 gap-1 border-b border-black/[0.06] bg-[#fafafa] p-1 md:hidden">
+          {(["interview", "edit", "tailor", "taste"] as StudioTab[]).map(
+            (tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={cn(
+                  "rounded-md py-1 text-[11.5px] font-medium capitalize",
+                  activeTab === tab
+                    ? "bg-white text-[#141414] shadow-xs"
+                    : "text-black/45"
                 )}
-              </>
-            ) : (
-              <span>1 page · {Math.min(fillPercent, 100)}%</span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className={cn(
-              "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px]",
-              aiReady
-                ? "border-[#e4e2da] bg-white text-[#272624] hover:border-[#c8c5ba]"
-                : "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100/70"
-            )}
-          >
-            <KeyRound className="h-3.5 w-3.5" />
-            <span>{aiReady ? "AI Ready" : "Add AI Key"}</span>
-          </button>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setExportMenuOpen((o) => !o);
-                setVaultMenuOpen(false);
-                setPresetMenuOpen(false);
-              }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#e4e2da] bg-white px-2.5 py-1 text-[12px] text-[#272624] hover:border-[#c8c5ba]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <ChevronDown className="h-3 w-3 text-[#7a7870]" />
-            </button>
-            {exportMenuOpen && (
-              <div className="absolute top-full right-0 z-30 mt-1.5 w-56 rounded-xl border border-[#e4e2da] bg-white p-1.5 shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExportMenuOpen(false);
-                    triggerPrintPdf();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#141413] hover:bg-[#f5f4f0]"
-                >
-                  <FileText className="h-3.5 w-3.5 text-[#6c6a63]" />
-                  Export Vector PDF ({slug}.pdf)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExportMenuOpen(false);
-                    setWebPreviewOpen(true);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#0b5eb3] hover:bg-[#f5f4f0]"
-                >
-                  <Globe className="h-3.5 w-3.5 text-[#0b74de]" />
-                  Web Resume Page (.html)
-                </button>
-                <div className="my-1 h-px bg-[#efede7]" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadTextFile(
-                      `${slug}.md`,
-                      resumeToMarkdown(activeResume, design.showSummary),
-                      "text/markdown"
-                    );
-                    setExportMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#141413] hover:bg-[#f5f4f0]"
-                >
-                  <FileCode2 className="h-3.5 w-3.5 text-[#6c6a63]" />
-                  Export Markdown (.md)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    downloadTextFile(
-                      `${slug}.json`,
-                      JSON.stringify(activeResume, null, 2),
-                      "application/json"
-                    );
-                    setExportMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] text-[#141413] hover:bg-[#f5f4f0]"
-                >
-                  <FileJson className="h-3.5 w-3.5 text-[#6c6a63]" />
-                  Backup JSON (.json)
-                </button>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={triggerPrintPdf}
-            className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#141413] px-3 py-1.5 text-[12px] font-medium text-[#faf9f6] hover:bg-[#2a2a28]"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            Export PDF
-          </button>
+              >
+                {tab}
+              </button>
+            )
+          )}
         </div>
-      </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside className="no-print flex h-[48vh] w-full shrink-0 flex-col border-b border-[#e4e2da] bg-[#faf9f6] lg:h-auto lg:w-[460px] lg:border-r lg:border-b-0 xl:w-[500px]">
-          <nav className="grid shrink-0 grid-cols-4 gap-1 border-b border-[#e6e4dd] bg-[#f4f3ee] p-1.5">
-            <TabButton
-              active={activeTab === "interview"}
-              onClick={() => setActiveTab("interview")}
-              icon={<MessageSquareText className="h-3.5 w-3.5" />}
-              label="Interview"
+        <div className="min-h-0 flex-1">
+          {activeTab === "interview" && (
+            <InterviewPanel
+              resume={activeResume}
+              aiSettings={aiSettings}
+              messages={messages}
+              setMessages={setMessages}
+              prefillPrompt={prefillPrompt}
+              onConsumePrefill={() => setPrefillPrompt(null)}
+              onApplyPatch={handleApplyPatch}
+              onRequireApiKey={() => setSettingsOpen(true)}
             />
-            <TabButton
-              active={activeTab === "edit"}
-              onClick={() => setActiveTab("edit")}
-              icon={<PencilLine className="h-3.5 w-3.5" />}
-              label="Edit"
+          )}
+          {activeTab === "edit" && (
+            <EditorPanel
+              resume={activeResume}
+              onChange={commitResume}
+              aiSettings={aiSettings}
+              onRequireApiKey={() => setSettingsOpen(true)}
+              onOpenImport={() => setImportOpen(true)}
             />
-            <TabButton
-              active={activeTab === "tailor"}
-              onClick={() => setActiveTab("tailor")}
-              icon={<Crosshair className="h-3.5 w-3.5" />}
-              label="Tailor JD"
+          )}
+          {activeTab === "tailor" && (
+            <TailorPanel
+              masterResume={masterResume}
+              activeResume={activeResume}
+              isOnMaster={isOnMaster}
+              aiSettings={aiSettings}
+              onApplyPatch={handleApplyPatch}
+              onSaveAsVariant={(input) => {
+                const created: ResumeVariant = {
+                  id: createId("var"),
+                  name: input.name,
+                  company: input.company,
+                  role: input.role,
+                  matchScore: input.matchScore,
+                  jobDescription: input.jobDescription,
+                  createdAt: new Date().toISOString(),
+                  data: input.data,
+                };
+                setVariants((prev) => [created, ...prev]);
+                switchActiveVersion(created.id);
+              }}
+              onRequireApiKey={() => setSettingsOpen(true)}
             />
-            <TabButton
-              active={activeTab === "taste"}
-              onClick={() => setActiveTab("taste")}
-              icon={<ShieldCheck className="h-3.5 w-3.5" />}
-              label="Taste"
-              badge={highOrMediumIssues > 0 ? highOrMediumIssues : undefined}
+          )}
+          {activeTab === "taste" && (
+            <AuditPanel
+              resume={activeResume}
+              report={tasteReport}
+              aiSettings={aiSettings}
+              onSendToInterviewer={(prompt) => {
+                setPrefillPrompt(prompt);
+                setActiveTab("interview");
+              }}
+              onRequireApiKey={() => setSettingsOpen(true)}
             />
-          </nav>
+          )}
+        </div>
+      </section>
 
-          <div className="min-h-0 flex-1">
-            {activeTab === "interview" && (
-              <InterviewPanel
-                resume={activeResume}
-                aiSettings={aiSettings}
-                messages={messages}
-                setMessages={setMessages}
-                prefillPrompt={prefillPrompt}
-                onConsumePrefill={() => setPrefillPrompt(null)}
-                onApplyPatch={handleApplyPatch}
-                onRequireApiKey={() => setSettingsOpen(true)}
-              />
-            )}
-            {activeTab === "edit" && (
-              <EditorPanel
-                resume={activeResume}
-                onChange={commitResume}
-                aiSettings={aiSettings}
-                onRequireApiKey={() => setSettingsOpen(true)}
-                onOpenImport={() => setImportOpen(true)}
-              />
-            )}
-            {activeTab === "tailor" && (
-              <TailorPanel
-                masterResume={masterResume}
-                activeResume={activeResume}
-                isOnMaster={isOnMaster}
-                aiSettings={aiSettings}
-                onApplyPatch={handleApplyPatch}
-                onSaveAsVariant={(input) => {
-                  const created: ResumeVariant = {
-                    id: createId("var"),
-                    name: input.name,
-                    company: input.company,
-                    role: input.role,
-                    matchScore: input.matchScore,
-                    jobDescription: input.jobDescription,
-                    createdAt: new Date().toISOString(),
-                    data: input.data,
-                  };
-                  setVariants((prev) => [created, ...prev]);
-                  switchActiveVersion(created.id);
-                }}
-                onRequireApiKey={() => setSettingsOpen(true)}
-              />
-            )}
-            {activeTab === "taste" && (
-              <AuditPanel
-                resume={activeResume}
-                report={tasteReport}
-                aiSettings={aiSettings}
-                onSendToInterviewer={(prompt) => {
-                  setPrefillPrompt(prompt);
-                  setActiveTab("interview");
-                }}
-                onRequireApiKey={() => setSettingsOpen(true)}
-              />
-            )}
-          </div>
-        </aside>
-
-        <main
-          ref={stageRef}
-          className="print-stage thin-scrollbar relative flex min-h-0 flex-1 flex-col overflow-auto bg-[#eeede8]"
-          style={{
-            backgroundImage:
-              "radial-gradient(rgba(20, 20, 19, 0.08) 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
-          }}
-        >
-          <div className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e0d8]/80 bg-[#eeede8]/90 px-5 py-2 backdrop-blur-md">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-[#dedcd3] bg-[#faf9f6] p-0.5">
-                {(
-                  [
-                    { id: "craft", label: "Craft" },
-                    { id: "minimal", label: "Minimal" },
-                    { id: "swiss", label: "Swiss" },
-                    { id: "editorial", label: "Editorial" },
-                  ] as { id: TemplateId; label: string }[]
-                ).map((tpl) => (
+      <main
+        ref={stageRef}
+        className="print-stage thin-scrollbar relative hidden min-h-0 flex-1 flex-col overflow-auto bg-[#f5f5f5] lg:flex"
+      >
+        <div className="no-print sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] bg-[#f5f5f5]/90 px-6 backdrop-blur-md">
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-full border border-black/[0.07] bg-white p-0.5">
+              {(
+                [
+                  { id: "craft", label: "Craft" },
+                  { id: "minimal", label: "Minimal" },
+                  { id: "swiss", label: "Swiss" },
+                  { id: "editorial", label: "Editorial" },
+                ] as { id: TemplateId; label: string }[]
+              ).map((tpl) => {
+                const active =
+                  previewMode === "visual" && design.template === tpl.id;
+                return (
                   <button
                     key={tpl.id}
                     type="button"
@@ -829,144 +758,294 @@ export function ResumeStudio() {
                       setDesign((d) => ({ ...d, template: tpl.id }));
                     }}
                     className={cn(
-                      "pressable cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium",
-                      previewMode === "visual" && design.template === tpl.id
-                        ? "bg-[#141413] text-[#faf9f6]"
-                        : "text-[#5c5a54] hover:text-[#141413]"
+                      "pressable cursor-pointer rounded-full px-3 py-1 text-[11.5px] font-medium",
+                      active
+                        ? "bg-[#141414] text-white"
+                        : "text-black/55 hover:text-[#141414]"
                     )}
                   >
                     {tpl.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewMode((m) => (m === "ats" ? "visual" : "ats"))
+              }
+              className={cn(
+                "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium",
+                previewMode === "ats"
+                  ? "border-[#141414] bg-[#141414] text-white"
+                  : "border-black/[0.07] bg-white text-black/65 hover:text-[#141414]"
+              )}
+            >
+              <ScanText className="h-3 w-3" />
+              ATS X-Ray
+            </button>
+
+            <div className="relative">
               <button
                 type="button"
-                onClick={() =>
-                  setPreviewMode((m) => (m === "ats" ? "visual" : "ats"))
-                }
+                onClick={() => {
+                  setStylePopoverOpen((o) => !o);
+                  setExportMenuOpen(false);
+                }}
                 className={cn(
-                  "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-medium",
-                  previewMode === "ats"
-                    ? "border-emerald-700 bg-emerald-800 text-white"
-                    : "border-[#dedcd3] bg-[#faf9f6] text-[#3a3935] hover:border-[#141413]"
+                  "pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium",
+                  stylePopoverOpen
+                    ? "border-[#141414] bg-white text-[#141414]"
+                    : "border-black/[0.07] bg-white text-black/65 hover:text-[#141414]"
                 )}
               >
-                <ScanText className="h-3.5 w-3.5" />
-                ATS X-Ray
+                <SlidersHorizontal className="h-3 w-3" />
+                Style
               </button>
 
-              {previewMode === "visual" && (
-                <>
-                  <div className="inline-flex rounded-lg border border-[#dedcd3] bg-[#faf9f6] p-0.5">
-                    {(["compact", "balanced", "airy"] as DensityId[]).map(
-                      (density) => (
-                        <button
-                          key={density}
-                          type="button"
-                          onClick={() => setDesign((d) => ({ ...d, density }))}
-                          className={cn(
-                            "pressable cursor-pointer rounded-md px-2 py-1 text-[11px] capitalize",
-                            design.density === density
-                              ? "bg-white font-medium text-[#141413] shadow-xs"
-                              : "text-[#6c6a63] hover:text-[#141413]"
-                          )}
-                        >
-                          {density}
-                        </button>
-                      )
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-lg border border-[#dedcd3] bg-[#faf9f6] px-2 py-1">
-                    {(Object.keys(ACCENT_PALETTES) as AccentId[]).map(
-                      (accentId) => {
-                        const palette = ACCENT_PALETTES[accentId];
-                        const active = design.accent === accentId;
-                        return (
+              {stylePopoverOpen && (
+                <div className="absolute top-full left-0 z-30 mt-2 w-64 space-y-4 rounded-2xl border border-black/[0.08] bg-white p-4 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.2)]">
+                  <div>
+                    <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-black/40">
+                      Density
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#f5f5f5] p-0.5">
+                      {(["compact", "balanced", "airy"] as DensityId[]).map(
+                        (density) => (
                           <button
-                            key={accentId}
+                            key={density}
                             type="button"
-                            title={palette.label}
                             onClick={() =>
-                              setDesign((d) => ({ ...d, accent: accentId }))
+                              setDesign((d) => ({ ...d, density }))
                             }
                             className={cn(
-                              "pressable h-4 w-4 cursor-pointer rounded-full transition-transform",
-                              active &&
-                                "ring-2 ring-[#141413] ring-offset-1 ring-offset-[#faf9f6]"
+                              "pressable cursor-pointer rounded-md py-1 text-[11px] capitalize",
+                              design.density === density
+                                ? "bg-white font-medium text-[#141414] shadow-xs"
+                                : "text-black/50 hover:text-[#141414]"
                             )}
-                            style={{ backgroundColor: palette.swatch }}
-                            aria-label={`Accent color ${palette.label}`}
-                          />
-                        );
-                      }
-                    )}
+                          >
+                            {density}
+                          </button>
+                        )
+                      )}
+                    </div>
                   </div>
+
+                  <div>
+                    <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-black/40">
+                      Link & Accent Ink
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {(Object.keys(ACCENT_PALETTES) as AccentId[]).map(
+                        (accentId) => {
+                          const palette = ACCENT_PALETTES[accentId];
+                          const active = design.accent === accentId;
+                          return (
+                            <button
+                              key={accentId}
+                              type="button"
+                              title={palette.label}
+                              onClick={() =>
+                                setDesign((d) => ({ ...d, accent: accentId }))
+                              }
+                              className={cn(
+                                "pressable h-5 w-5 cursor-pointer rounded-full",
+                                active &&
+                                  "ring-2 ring-[#141414] ring-offset-2 ring-offset-white"
+                              )}
+                              style={{ backgroundColor: palette.swatch }}
+                            />
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-black/40">
+                        Paper
+                      </div>
+                      <select
+                        value={design.paperSize}
+                        onChange={(e) =>
+                          setDesign((d) => ({
+                            ...d,
+                            paperSize: e.target.value as PaperSize,
+                          }))
+                        }
+                        className="w-full cursor-pointer rounded-lg border border-black/[0.08] bg-[#fafafa] px-2 py-1 font-mono text-[11px]"
+                      >
+                        <option value="letter">US Letter</option>
+                        <option value="a4">A4</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-black/40">
+                        Zoom
+                      </div>
+                      <select
+                        value={zoomMode === "fit" ? "fit" : String(zoomMode)}
+                        onChange={(e) =>
+                          setZoomMode(
+                            e.target.value === "fit"
+                              ? "fit"
+                              : Number(e.target.value)
+                          )
+                        }
+                        className="w-full cursor-pointer rounded-lg border border-black/[0.08] bg-[#fafafa] px-2 py-1 font-mono text-[11px]"
+                      >
+                        <option value="fit">
+                          Fit ({Math.round(fitZoom * 100)}%)
+                        </option>
+                        <option value="0.75">75%</option>
+                        <option value="0.9">90%</option>
+                        <option value="1">100%</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <label className="flex cursor-pointer items-center justify-between border-t border-black/[0.06] pt-3 text-[12px] text-[#141414]">
+                    <span>Show Summary</span>
+                    <input
+                      type="checkbox"
+                      checked={design.showSummary}
+                      onChange={(e) =>
+                        setDesign((d) => ({
+                          ...d,
+                          showSummary: e.target.checked,
+                        }))
+                      }
+                      className="h-3.5 w-3.5 accent-[#141414]"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] tabular-nums",
+                overflowPx > 6
+                  ? "border-amber-200 bg-amber-50 text-amber-900"
+                  : "border-black/[0.07] bg-white text-black/60"
+              )}
+            >
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  overflowPx > 6 ? "bg-[#ff5a00]" : "bg-emerald-500"
+                )}
+              />
+              {overflowPx > 6 ? (
+                <>
+                  <span>+{overflowPx}px overflow</span>
+                  {design.density !== "compact" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDesign((d) => ({ ...d, density: "compact" }))
+                      }
+                      className="ml-0.5 cursor-pointer underline"
+                    >
+                      Fit
+                    </button>
+                  )}
                 </>
+              ) : (
+                <span>1 page · {Math.min(fillPercent, 100)}%</span>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="relative">
               <button
                 type="button"
-                onClick={() =>
-                  setDesign((d) => ({ ...d, showSummary: !d.showSummary }))
-                }
-                className={cn(
-                  "pressable cursor-pointer rounded-md border px-2 py-1 text-[11px]",
-                  design.showSummary
-                    ? "border-[#dcdad2] bg-white text-[#141413]"
-                    : "border-transparent bg-transparent text-[#7a7870] hover:bg-black/5"
-                )}
+                onClick={() => {
+                  setExportMenuOpen((o) => !o);
+                  setStylePopoverOpen(false);
+                }}
+                className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1 text-[11.5px] font-medium text-[#141414] hover:border-black/20"
               >
-                Summary {design.showSummary ? "On" : "Off"}
+                <Download className="h-3 w-3" />
+                Export
+                <ChevronDown className="h-3 w-3 text-black/40" />
               </button>
 
-              <select
-                value={design.paperSize}
-                onChange={(e) =>
-                  setDesign((d) => ({
-                    ...d,
-                    paperSize: e.target.value as PaperSize,
-                  }))
-                }
-                aria-label="Paper size"
-                className="cursor-pointer rounded-md border border-[#dedcd3] bg-[#faf9f6] px-2 py-1 font-mono text-[11px] text-[#3a3935] focus:outline-none"
-              >
-                <option value="letter">Letter</option>
-                <option value="a4">A4</option>
-              </select>
-
-              <select
-                value={zoomMode === "fit" ? "fit" : String(zoomMode)}
-                onChange={(e) =>
-                  setZoomMode(
-                    e.target.value === "fit" ? "fit" : Number(e.target.value)
-                  )
-                }
-                aria-label="Zoom level"
-                className="cursor-pointer rounded-md border border-[#dedcd3] bg-[#faf9f6] px-2 py-1 font-mono text-[11px] text-[#3a3935] focus:outline-none"
-              >
-                <option value="fit">Fit ({Math.round(fitZoom * 100)}%)</option>
-                <option value="0.75">75%</option>
-                <option value="0.9">90%</option>
-                <option value="1">100%</option>
-              </select>
+              {exportMenuOpen && (
+                <div className="absolute top-full right-0 z-30 mt-2 w-56 rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.2)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportMenuOpen(false);
+                      triggerPrintPdf();
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-[12px] font-medium text-[#141414] hover:bg-[#f5f5f5]"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-black/50" />
+                    Vector PDF ({slug}.pdf)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExportMenuOpen(false);
+                      setWebPreviewOpen(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-[12px] text-[#141414] hover:bg-[#f5f5f5]"
+                  >
+                    <Globe className="h-3.5 w-3.5 text-[#0b74de]" />
+                    Web Resume (.html)
+                  </button>
+                  <div className="my-1 h-px bg-black/[0.06]" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadTextFile(
+                        `${slug}.md`,
+                        resumeToMarkdown(activeResume, design.showSummary),
+                        "text/markdown"
+                      );
+                      setExportMenuOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-[12px] text-black/65 hover:bg-[#f5f5f5]"
+                  >
+                    <FileCode2 className="h-3.5 w-3.5 text-black/40" />
+                    Markdown (.md)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadTextFile(
+                        `${slug}.json`,
+                        JSON.stringify(activeResume, null, 2),
+                        "application/json"
+                      );
+                      setExportMenuOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-[12px] text-black/65 hover:bg-[#f5f5f5]"
+                  >
+                    <FileJson className="h-3.5 w-3.5 text-black/40" />
+                    Backup JSON (.json)
+                  </button>
+                </div>
+              )}
             </div>
           </div>
+        </div>
 
-          <div className="flex-1 px-8 py-8">
-            <ResumeSheet
-              data={activeResume}
-              design={design}
-              previewMode={previewMode}
-              zoom={effectiveZoom}
-              onMeasureHeight={handleMeasureHeight}
-            />
-          </div>
-        </main>
-      </div>
+        <div className="flex-1 px-9 py-9">
+          <ResumeSheet
+            data={activeResume}
+            design={design}
+            previewMode={previewMode}
+            zoom={effectiveZoom}
+            onMeasureHeight={handleMeasureHeight}
+          />
+        </div>
+      </main>
 
       <SettingsModal
         open={settingsOpen}
@@ -994,40 +1073,5 @@ export function ResumeStudio() {
         filename={`${slug}.html`}
       />
     </div>
-  );
-}
-
-function TabButton({
-  active,
-  onClick,
-  icon,
-  label,
-  badge,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
-  badge?: number;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "pressable relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium",
-        active
-          ? "bg-white text-[#141413] shadow-xs"
-          : "text-[#6c6a63] hover:text-[#141413]"
-      )}
-    >
-      {icon}
-      <span>{label}</span>
-      {badge !== undefined && (
-        <span className="rounded-full bg-amber-100 px-1.5 font-mono text-[10px] text-amber-900">
-          {badge}
-        </span>
-      )}
-    </button>
   );
 }

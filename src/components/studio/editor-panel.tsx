@@ -103,14 +103,14 @@ export function EditorPanel({
 
   return (
     <div className="thin-scrollbar h-full overflow-y-auto px-4 py-3 pb-10">
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-[#e6e4dd] bg-white px-3 py-2">
-        <span className="text-[12px] text-[#6c6a63]">
+      <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-black/[0.07] bg-white px-3 py-2">
+        <span className="text-[12px] text-black/50">
           Have an existing PDF resume or LinkedIn?
         </span>
         <button
           type="button"
           onClick={onOpenImport}
-          className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#dcdad2] bg-[#faf9f6] px-2.5 py-1 text-[11.5px] font-medium text-[#141413] hover:bg-[#efede7]"
+          className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-black/[0.1] bg-[#fafafa] px-2.5 py-1 text-[11.5px] font-medium text-[#141414] hover:bg-[#f2f2f2]"
         >
           <FileUp className="h-3.5 w-3.5" />
           Import PDF / text
@@ -177,7 +177,7 @@ export function EditorPanel({
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#7a7870]">
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-black/45">
                 Summary (keep under 240 chars)
               </label>
               <textarea
@@ -185,7 +185,7 @@ export function EditorPanel({
                 value={resume.basics.summary}
                 onChange={(e) => updateBasics("summary", e.target.value)}
                 placeholder="2 crisp lines summarizing domain, scope, and signature proof."
-                className="w-full rounded-lg border border-[#e4e2da] bg-[#faf9f6] px-2.5 py-2 text-[12.5px] leading-relaxed text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-black/[0.08] bg-[#fafafa] px-2.5 py-2 text-[12.5px] leading-relaxed text-[#141414] focus:border-[#141413] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -219,7 +219,7 @@ export function EditorPanel({
                   ],
                 });
               }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141413] hover:bg-black/5"
+              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141414] hover:bg-black/5"
             >
               <Plus className="h-3 w-3" />
               Add role
@@ -230,10 +230,10 @@ export function EditorPanel({
             {resume.experience.map((exp, expIdx) => (
               <div
                 key={exp.id}
-                className="rounded-lg border border-[#e8e6df] bg-[#faf9f6] p-3"
+                className="rounded-lg border border-black/[0.06] bg-[#fafafa] p-3"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10.5px] font-medium text-[#6c6a63]">
+                  <span className="font-mono text-[10.5px] font-medium text-black/50">
                     {exp.company || exp.role || `Role ${expIdx + 1}`}
                   </span>
                   <div className="flex items-center gap-0.5">
@@ -387,7 +387,7 @@ export function EditorPanel({
 
                 <div className="mt-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7a7870]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-black/45">
                       Bullets
                     </span>
                     <button
@@ -402,7 +402,7 @@ export function EditorPanel({
                           ),
                         })
                       }
-                      className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#141413] hover:underline"
+                      className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#141414] hover:underline"
                     >
                       <Plus className="h-3 w-3" />
                       Add bullet
@@ -431,7 +431,7 @@ export function EditorPanel({
                               })
                             }
                             placeholder="Shipped X using Y, improving Z..."
-                            className="w-full rounded-md border border-[#e4e2da] bg-white px-2.5 py-1.5 text-[12px] leading-relaxed text-[#141413] focus:border-[#141413] focus:outline-none"
+                            className="w-full rounded-md border border-black/[0.08] bg-white px-2.5 py-1.5 text-[12px] leading-relaxed text-[#141414] focus:border-[#141413] focus:outline-none"
                           />
                           <div className="flex flex-col gap-1">
                             <button
@@ -443,7 +443,7 @@ export function EditorPanel({
                                   role: exp.role,
                                 })
                               }
-                              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-[#e4e2da] bg-white text-[#141413] hover:border-[#141413]"
+                              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-black/[0.08] bg-white text-[#141414] hover:border-[#141413]"
                             >
                               {isSharpening && sharpen.loading ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -467,7 +467,7 @@ export function EditorPanel({
                                   ),
                                 })
                               }
-                              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-[#8c8a82] hover:bg-rose-50 hover:text-rose-700"
+                              className="pressable inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-black/40 hover:bg-rose-50 hover:text-rose-700"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -528,7 +528,7 @@ export function EditorPanel({
                   ],
                 });
               }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141413] hover:bg-black/5"
+              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141414] hover:bg-black/5"
             >
               <Plus className="h-3 w-3" />
               Add project
@@ -539,10 +539,10 @@ export function EditorPanel({
             {resume.projects.map((proj, pIdx) => (
               <div
                 key={proj.id}
-                className="rounded-lg border border-[#e8e6df] bg-[#faf9f6] p-3"
+                className="rounded-lg border border-black/[0.06] bg-[#fafafa] p-3"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-mono text-[10.5px] font-medium text-[#6c6a63]">
+                  <span className="font-mono text-[10.5px] font-medium text-black/50">
                     {proj.name || `Project ${pIdx + 1}`}
                   </span>
                   <IconButton
@@ -626,7 +626,7 @@ export function EditorPanel({
                         })
                       }
                       placeholder="What makes this project worth clicking?"
-                      className="w-full rounded-md border border-[#e4e2da] bg-white px-2.5 py-1.5 text-[12px] leading-relaxed text-[#141413] focus:border-[#141413] focus:outline-none"
+                      className="w-full rounded-md border border-black/[0.08] bg-white px-2.5 py-1.5 text-[12px] leading-relaxed text-[#141414] focus:border-[#141413] focus:outline-none"
                     />
                   ))}
                   <button
@@ -639,7 +639,7 @@ export function EditorPanel({
                         ),
                       })
                     }
-                    className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#141413] hover:underline"
+                    className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#141414] hover:underline"
                   >
                     <Plus className="h-3 w-3" />
                     Add bullet
@@ -678,7 +678,7 @@ export function EditorPanel({
                   ],
                 });
               }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141413] hover:bg-black/5"
+              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141414] hover:bg-black/5"
             >
               <Plus className="h-3 w-3" />
               Add school
@@ -689,7 +689,7 @@ export function EditorPanel({
             {resume.education.map((edu) => (
               <div
                 key={edu.id}
-                className="rounded-lg border border-[#e8e6df] bg-[#faf9f6] p-3"
+                className="rounded-lg border border-black/[0.06] bg-[#fafafa] p-3"
               >
                 <div className="mb-2 flex justify-end">
                   <IconButton
@@ -809,7 +809,7 @@ export function EditorPanel({
                   ],
                 });
               }}
-              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141413] hover:bg-black/5"
+              className="pressable inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-[#141414] hover:bg-black/5"
             >
               <Plus className="h-3 w-3" />
               Add group
@@ -820,7 +820,7 @@ export function EditorPanel({
             {resume.skills.map((group) => (
               <div
                 key={group.id}
-                className="flex items-start gap-2 rounded-lg border border-[#e8e6df] bg-[#faf9f6] p-2.5"
+                className="flex items-start gap-2 rounded-lg border border-black/[0.06] bg-[#fafafa] p-2.5"
               >
                 <div className="grid flex-1 grid-cols-[110px_1fr] gap-2">
                   <Field
@@ -891,7 +891,7 @@ function AccordionSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-[#e6e4dd] bg-white">
+    <div className="rounded-xl border border-black/[0.07] bg-white">
       <div
         role="button"
         tabIndex={0}
@@ -904,17 +904,17 @@ function AccordionSection({
         }}
         className="flex cursor-pointer items-center justify-between px-3.5 py-2.5 select-none"
       >
-        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#141413]">
+        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#141414]">
           {isOpen ? (
-            <ChevronDown className="h-3.5 w-3.5 text-[#6c6a63]" />
+            <ChevronDown className="h-3.5 w-3.5 text-black/50" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-[#6c6a63]" />
+            <ChevronRight className="h-3.5 w-3.5 text-black/50" />
           )}
           {title}
         </div>
         {action}
       </div>
-      {isOpen && <div className="border-t border-[#efede7] px-3.5 py-3">{children}</div>}
+      {isOpen && <div className="border-t border-black/[0.06] px-3.5 py-3">{children}</div>}
     </div>
   );
 }
@@ -932,7 +932,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#7a7870]">
+      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-black/45">
         {label}
       </span>
       <input
@@ -940,7 +940,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-[#e4e2da] bg-white px-2.5 py-1.5 text-[12px] text-[#141413] placeholder:text-[#a8a59c] focus:border-[#141413] focus:outline-none"
+        className="w-full rounded-md border border-black/[0.08] bg-white px-2.5 py-1.5 text-[12px] text-[#141414] placeholder:text-[#a8a59c] focus:border-[#141413] focus:outline-none"
       />
     </label>
   );
@@ -969,8 +969,8 @@ function IconButton({
       className={cn(
         "pressable inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-30",
         danger
-          ? "text-[#8c8a82] hover:bg-rose-50 hover:text-rose-700"
-          : "text-[#6c6a63] hover:bg-black/5 hover:text-[#141413]"
+          ? "text-black/40 hover:bg-rose-50 hover:text-rose-700"
+          : "text-black/50 hover:bg-black/5 hover:text-[#141414]"
       )}
     >
       {children}
@@ -990,13 +990,13 @@ function SharpenDrawer({
   return (
     <div className="rounded-lg border border-[#d7d4ca] bg-white p-2.5 shadow-sm">
       <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6c6a63]">
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-black/50">
           Pick a sharper rewrite
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="cursor-pointer rounded p-0.5 text-[#8c8a82] hover:text-[#141413]"
+          className="cursor-pointer rounded p-0.5 text-black/40 hover:text-[#141414]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -1011,12 +1011,12 @@ function SharpenDrawer({
               key={idx}
               type="button"
               onClick={() => onPick(v.text)}
-              className="pressable block w-full cursor-pointer rounded-md border border-[#eceae2] bg-[#faf9f6] p-2 text-left hover:border-[#141413] hover:bg-white"
+              className="pressable block w-full cursor-pointer rounded-md border border-[#eceae2] bg-[#fafafa] p-2 text-left hover:border-[#141413] hover:bg-white"
             >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#7a7870]">
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-black/45">
                 {v.angle}
               </span>
-              <p className="mt-0.5 text-[12px] leading-snug text-[#141413]">
+              <p className="mt-0.5 text-[12px] leading-snug text-[#141414]">
                 {v.text}
               </p>
             </button>
